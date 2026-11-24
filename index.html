@@ -41,11 +41,11 @@
     <!-- Main Container -->
     <div class="max-w-7xl mx-auto p-3 md:p-6">
 
-        <!-- AUTHENTICATION VIEW (Login & Registration) -->
+        <!-- AUTHENTICATION VIEW (Login Only - Registration is Master Only) -->
         <div id="authView" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg overflow-hidden p-6 mt-6 border border-slate-200">
-            <div class="flex border-b mb-6">
-                <button id="loginTabBtn" onclick="toggleAuth('login')" class="w-1/2 py-2.5 font-bold text-indigo-900 border-b-2 border-indigo-900">Login</button>
-                <button id="registerTabBtn" onclick="toggleAuth('register')" class="w-1/2 py-2.5 font-bold text-slate-400">New Registration</button>
+            <div class="border-b pb-3 mb-6 text-center">
+                <h2 class="text-lg font-bold text-indigo-900">Member Login</h2>
+                <p class="text-xs text-slate-500 mt-1">New member registrations are handled by the Master Admin.</p>
             </div>
 
             <!-- Login Form -->
@@ -61,8 +61,8 @@
                 <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-lg transition shadow">Login to Society Portal</button>
                 
                 <div class="text-xs text-slate-500 mt-4 bg-slate-50 p-3 rounded-lg border">
-                    <p class="font-bold text-slate-700 mb-1">Forgot Password?</p>
-                    <p class="mb-2">Contact the <b>Master Admin</b> to reset your password immediately.</p>
+                    <p class="font-bold text-slate-700 mb-1">Forgot Password or New Member?</p>
+                    <p class="mb-2">Contact the <b>Master Admin</b> for new registration or password reset.</p>
                     <hr class="my-2">
                     <p class="font-semibold text-slate-700 mb-1">Default Demo IDs:</p>
                     <p>• <b>Master:</b> <code class="bg-slate-200 px-1">master</code> / Pass: <code class="bg-slate-200 px-1">master123</code></p>
@@ -71,41 +71,6 @@
                     <p>• <b>Accountant:</b> <code class="bg-slate-200 px-1">acc</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
                     <p>• <b>Member:</b> <code class="bg-slate-200 px-1">EMP101</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
                 </div>
-            </form>
-
-            <!-- Register Form -->
-            <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
-                <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-600">Full Name</label>
-                    <input type="text" id="regName" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Enter Full Name">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-600">User ID (Employee ID)</label>
-                    <input type="text" id="regUserId" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. EMP205">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-600">Sex Category</label>
-                        <select id="regSex" required class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-600">Monthly Deposit (₹)</label>
-                        <input type="number" id="regMonthly" value="1000" required class="w-full mt-1 p-2 border rounded-lg text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-600">Office Name</label>
-                    <input type="text" id="regOffice" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. Patna RMS / HRO">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-600">Create Password</label>
-                    <input type="password" id="regPassword" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Create strong password">
-                </div>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg transition shadow">Register Member</button>
             </form>
         </div>
 
@@ -265,6 +230,35 @@
                                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm shadow">✅ Save Entry to Member Account</button>
                             </div>
                         </form>
+                    </div>
+
+                    <!-- ALL MEMBERS TOTAL DEPOSIT SUMMARY (VISIBLE TO ALL) -->
+                    <div class="bg-white p-5 rounded-xl shadow overflow-x-auto border-t-4 border-indigo-600">
+                        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                            <div>
+                                <h3 class="font-bold text-base md:text-lg">💰 All Members Total Deposit Summary</h3>
+                                <p class="text-xs text-slate-500">Total monthly contribution deposited by each member (visible to all society members).</p>
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-indigo-50 border-b text-indigo-950">
+                                    <th class="p-2.5">Employee ID</th>
+                                    <th class="p-2.5">Member Name</th>
+                                    <th class="p-2.5">Office</th>
+                                    <th class="p-2.5">Post</th>
+                                    <th class="p-2.5">Monthly Rate (₹)</th>
+                                    <th class="p-2.5">Total Monthly Deposit (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allMembersDepositBody" class="divide-y"></tbody>
+                            <tfoot>
+                                <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold">
+                                    <td colspan="5" class="p-2.5 text-right text-slate-700">Grand Total (All Members Monthly Deposits):</td>
+                                    <td id="allMembersDepositGrandTotal" class="p-2.5 text-emerald-700 text-sm md:text-base">₹0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
 
                     <!-- Transaction Ledger Table -->
@@ -432,12 +426,59 @@
 
                 <!-- TAB 4: USER MANAGEMENT, POST ASSIGNMENT & PASSWORD RESET -->
                 <div id="tabUsers" class="tab-content space-y-6">
+
+                    <!-- Master-Only New Member Registration Form -->
+                    <div id="masterRegisterBox" class="hidden bg-white p-5 rounded-xl shadow border-t-4 border-emerald-600">
+                        <h3 class="font-bold text-base md:text-lg mb-1">➕ Register New Member (Master Admin Only)</h3>
+                        <p class="text-xs text-slate-500 mb-4">Only the Master Admin can register new society members.</p>
+                        <form id="registerForm" onsubmit="handleRegister(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">Full Name</label>
+                                <input type="text" id="regName" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Enter Full Name">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">User ID (Employee ID)</label>
+                                <input type="text" id="regUserId" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. EMP205">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">Sex Category</label>
+                                <select id="regSex" required class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">Office Name</label>
+                                <input type="text" id="regOffice" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. Patna RMS / HRO">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">Monthly Deposit (₹)</label>
+                                <input type="number" id="regMonthly" value="1000" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-600">Create Password</label>
+                                <input type="password" id="regPassword" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Create strong password">
+                            </div>
+                            <div class="md:col-span-3 flex justify-end mt-1">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm transition shadow">✅ Register Member</button>
+                            </div>
+                        </form>
+                    </div>
+
                     <div class="bg-white p-5 rounded-xl shadow border-t-4 border-purple-600">
-                        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+                        <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
                             <div>
                                 <h3 class="font-bold text-base md:text-lg">Society Members, Post Assignment & Password Reset</h3>
-                                <p class="text-xs text-slate-500">Master or Chairman can assign posts. Master can view or reset any forgotten password.</p>
+                                <p class="text-xs text-slate-500">Master or Chairman can assign posts (Master post & data are visible to Master only). Master can view or reset any forgotten password.</p>
                             </div>
+                        </div>
+
+                        <!-- Search Member System (Master & Chairman Profile) -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
+                            <input type="text" id="userSearchInput" oninput="renderUsersTable()" class="flex-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none bg-white" placeholder="🔍 Search member by Employee ID, Name, Office, or Post...">
+                            <button type="button" onclick="clearUserSearch()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold transition">Clear</button>
+                            <span id="userSearchCount" class="text-xs font-semibold text-slate-600 px-2 self-center whitespace-nowrap"></span>
                         </div>
 
                         <div class="overflow-x-auto">
@@ -562,10 +603,8 @@
     <script>
         const STORAGE_KEY = 'FUTURE_SECURE_RMS_DB_V3';
         const FIREBASE_URL_KEY = 'FUTURE_SECURE_FIREBASE_URL';
-        // Remembers the signed-in account on this browser after a page refresh.
         const ACTIVE_USER_KEY = 'FUTURE_SECURE_RMS_ACTIVE_USER';
         
-        // Paste your Firebase Realtime Database URL inside these quotes for automatic sync on all phones:
         let DEFAULT_FIREBASE_URL = "https://future--rms-default-rtdb.firebaseio.com/"; 
 
         let currentUser = null;
@@ -573,7 +612,6 @@
         const defaultDB = {
             settings: {
                 interestRate: 3,
-                // Interest formula: Interest = Principal * Rate / 100
                 interestFormula: "P * R / 100"
             },
             users: [
@@ -611,6 +649,28 @@
 
         let db = loadDB();
 
+        // MASTER DATA VISIBILITY HELPERS (Master data visible in Master profile only)
+        function isMasterUser(userId) {
+            if (!userId) return false;
+            const u = db.users.find(x => String(x.userId).toLowerCase() === String(userId).toLowerCase());
+            return (u && u.role === 'master') || String(userId).toLowerCase() === 'master';
+        }
+
+        function getVisibleUsers() {
+            if (currentUser && currentUser.role === 'master') return db.users;
+            return db.users.filter(u => !isMasterUser(u.userId));
+        }
+
+        function getVisibleTransactions() {
+            if (currentUser && currentUser.role === 'master') return db.transactions;
+            return db.transactions.filter(t => !isMasterUser(t.userId));
+        }
+
+        function getVisibleLoans() {
+            if (currentUser && currentUser.role === 'master') return db.loans;
+            return db.loans.filter(l => !isMasterUser(l.userId));
+        }
+
         function getFirebaseEndpoint() {
             let url = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
             if (!url) return null;
@@ -619,7 +679,6 @@
             return url + 'society_db.json';
         }
 
-        // Repair incomplete/older local or cloud data before the UI renders.
         function normalizeDB(data) {
             const source = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
             return {
@@ -709,7 +768,6 @@
                 document.getElementById('firebaseUrlInput').value = savedUrl;
             }
 
-            // Load cloud data first so the saved account is checked against the latest user list.
             await syncFromCloud();
             const savedUserId = localStorage.getItem(ACTIVE_USER_KEY);
             if (savedUserId) {
@@ -718,7 +776,6 @@
                     currentUser = savedUser;
                     enterDashboard();
                 } else {
-                    // The account may have been deleted; do not keep a stale login.
                     localStorage.removeItem(ACTIVE_USER_KEY);
                 }
             }
@@ -737,7 +794,6 @@
             alert('Firebase Cloud Sync Connected! Data is now syncing across all devices.');
         }
 
-        // FORMULA ENGINE (Interest = Principal * Rate / 100, rounded to Nearest Whole Number)
         function calculateLoanMetrics(principal, months) {
             const P = Math.round(Number(principal) || 0);
             const M = Math.max(1, Math.round(Number(months) || 1));
@@ -768,25 +824,6 @@
         }
 
         // AUTHENTICATION
-        function toggleAuth(mode) {
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const loginBtn = document.getElementById('loginTabBtn');
-            const regBtn = document.getElementById('registerTabBtn');
-
-            if (mode === 'login') {
-                loginForm.classList.remove('hidden');
-                registerForm.classList.add('hidden');
-                loginBtn.className = 'w-1/2 py-2.5 font-bold text-indigo-900 border-b-2 border-indigo-900';
-                regBtn.className = 'w-1/2 py-2.5 font-bold text-slate-400';
-            } else {
-                loginForm.classList.add('hidden');
-                registerForm.classList.remove('hidden');
-                regBtn.className = 'w-1/2 py-2.5 font-bold text-indigo-900 border-b-2 border-indigo-900';
-                loginBtn.className = 'w-1/2 py-2.5 font-bold text-slate-400';
-            }
-        }
-
         function handleLogin(e) {
             e.preventDefault();
             const uid = document.getElementById('loginUserId').value.trim();
@@ -802,8 +839,14 @@
             enterDashboard();
         }
 
+        // MASTER-ONLY NEW REGISTRATION
         function handleRegister(e) {
             e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') {
+                alert('Only Master Admin can register new members!');
+                return;
+            }
+
             const name = document.getElementById('regName').value.trim();
             const uid = document.getElementById('regUserId').value.trim();
             const sex = document.getElementById('regSex').value;
@@ -827,9 +870,9 @@
             };
             db.users.push(newUser);
             saveDB('New Member Registered');
-            alert(`Registration successful for ${name} (${uid})! Please login.`);
+            alert(`Registration successful for ${name} (${uid})!`);
             e.target.reset();
-            toggleAuth('login');
+            document.getElementById('regMonthly').value = 1000;
         }
 
         function logout() {
@@ -838,6 +881,8 @@
             document.getElementById('authView').classList.remove('hidden');
             document.getElementById('dashboardView').classList.add('hidden');
             document.getElementById('navUserSection').classList.add('hidden');
+            const searchInput = document.getElementById('userSearchInput');
+            if (searchInput) searchInput.value = '';
         }
 
         function openPasswordModal() {
@@ -905,6 +950,7 @@
             const canManageUsers = (currentUser.role === 'master' || currentUser.role === 'chairman');
             document.getElementById('btnTabUsers').classList.toggle('hidden', !canManageUsers);
             document.getElementById('btnTabMaster').classList.toggle('hidden', currentUser.role !== 'master');
+            document.getElementById('masterRegisterBox').classList.toggle('hidden', currentUser.role !== 'master');
 
             document.getElementById('masterRateInput').value = db.settings?.interestRate ?? 3;
             document.getElementById('masterFormulaInput').value = db.settings?.interestFormula || "P * R / 100";
@@ -964,7 +1010,7 @@
                     document.getElementById('depNotes').value = 'Monthly Deposit';
                 }
             } else {
-                const memberApprovedLoans = db.loans.filter(l => l.userId === uid && l.status.includes('Approved'));
+                const memberApprovedLoans = getVisibleLoans().filter(l => l.userId === uid && l.status.includes('Approved'));
                 loanSelectWrapper.classList.remove('hidden');
                 if (memberApprovedLoans.length === 0) {
                     loanSelect.innerHTML = `<option value="">No Approved Loan Found</option>`;
@@ -1136,10 +1182,14 @@
 
         function changeUserRole(uid, newRole) {
             const u = db.users.find(x => x.userId === uid);
-            if (u) {
-                u.role = newRole;
-                saveDB(`Role updated for ${uid}`);
+            if (!u) return;
+            if (currentUser.role !== 'master' && (newRole === 'master' || u.role === 'master' || u.userId === 'master')) {
+                alert('Only Master Admin can assign or modify the Master post!');
+                renderUsersTable();
+                return;
             }
+            u.role = newRole;
+            saveDB(`Role updated for ${uid}`);
         }
 
         function changeUserMonthly(uid, amount) {
@@ -1151,8 +1201,9 @@
         }
 
         function deleteUser(uid) {
-            if (uid === 'master') {
-                alert('Cannot delete the Master account!');
+            const u = db.users.find(x => x.userId === uid);
+            if (uid === 'master' || (u && u.role === 'master' && currentUser.role !== 'master')) {
+                alert('Cannot delete a Master account!');
                 return;
             }
             if (!confirm(`Delete user ${uid}?`)) return;
@@ -1188,7 +1239,89 @@
             };
         }
 
+        function clearUserSearch() {
+            const input = document.getElementById('userSearchInput');
+            if (input) {
+                input.value = '';
+                renderUsersTable();
+                input.focus();
+            }
+        }
+
+        function renderUsersTable() {
+            const userBody = document.getElementById('userTableBody');
+            if (!userBody || !currentUser) return;
+
+            const isMaster = currentUser.role === 'master';
+            const visibleUsers = getVisibleUsers();
+            const query = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
+
+            const roleNames = {
+                master: 'master',
+                chairman: 'chairman',
+                vice_chairman: 'vice chairman',
+                accountant: 'accountant',
+                member: 'member'
+            };
+
+            const filteredUsers = query
+                ? visibleUsers.filter(u =>
+                    String(u.userId || '').toLowerCase().includes(query) ||
+                    String(u.name || '').toLowerCase().includes(query) ||
+                    String(u.office || '').toLowerCase().includes(query) ||
+                    String(roleNames[u.role] || u.role || '').toLowerCase().includes(query)
+                )
+                : visibleUsers;
+
+            const countEl = document.getElementById('userSearchCount');
+            if (countEl) {
+                countEl.innerText = `Showing ${filteredUsers.length} of ${visibleUsers.length}`;
+            }
+
+            if (filteredUsers.length === 0) {
+                userBody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching members found.</td></tr>`;
+                return;
+            }
+
+            userBody.innerHTML = filteredUsers.map(u => {
+                const isTargetMaster = isMasterUser(u.userId);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-mono text-xs font-bold">${u.userId}</td>
+                        <td class="p-2.5 font-medium">${u.name}</td>
+                        <td class="p-2.5 text-xs">${u.sex || '-'}</td>
+                        <td class="p-2.5 text-xs">${u.office || '-'}</td>
+                        <td class="p-2.5">
+                            <select onchange="changeUserRole('${u.userId}', this.value)" class="p-1 border rounded text-xs bg-white" ${isTargetMaster && !isMaster ? 'disabled' : ''}>
+                                <option value="member" ${u.role === 'member' ? 'selected' : ''}>Member</option>
+                                <option value="accountant" ${u.role === 'accountant' ? 'selected' : ''}>Accountant</option>
+                                <option value="vice_chairman" ${u.role === 'vice_chairman' ? 'selected' : ''}>Vice Chairman</option>
+                                <option value="chairman" ${u.role === 'chairman' ? 'selected' : ''}>Chairman</option>
+                                ${(isMaster || isTargetMaster) ? `<option value="master" ${u.role === 'master' ? 'selected' : ''}>Master</option>` : ''}
+                            </select>
+                        </td>
+                        <td class="p-2.5">
+                            <input type="number" step="1" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${u.userId}', this.value)" class="w-24 p-1 border rounded text-xs">
+                        </td>
+                        <td class="p-2.5">
+                            ${isMaster ? `
+                                <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded mr-1">${u.password}</span>
+                                <button onclick="masterResetUserPassword('${u.userId}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded text-xs font-bold">Reset Pass</button>
+                            ` : '<span class="text-xs text-slate-400">Master Only</span>'}
+                        </td>
+                        <td class="p-2.5">
+                            ${(!isTargetMaster || isMaster) ? `<button onclick="deleteUser('${u.userId}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-xs text-slate-400">Protected</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         function renderAll() {
+            const visibleUsers = getVisibleUsers();
+            const visibleTransactions = getVisibleTransactions();
+            const visibleLoans = getVisibleLoans();
+
             const rate = db.settings?.interestRate ?? 3;
             const expr = db.settings?.interestFormula || "P * R / 100";
             document.getElementById('activeFormulaBadge').innerText = `Rate: ${rate}% | Interest = ${expr}`;
@@ -1197,7 +1330,7 @@
             let totalLoanPrincipalRepaid = 0;
             let totalInterestCollected = 0;
 
-            db.transactions.forEach(t => {
+            visibleTransactions.forEach(t => {
                 const p = Math.round(Number(t.principal) || 0);
                 const i = Math.round(Number(t.interest) || 0);
                 if (t.type === 'Monthly Contribution') {
@@ -1214,7 +1347,7 @@
             });
 
             let totalLoansDisbursed = 0;
-            db.loans.filter(l => l.status.includes('Approved')).forEach(l => {
+            visibleLoans.filter(l => l.status.includes('Approved')).forEach(l => {
                 totalLoansDisbursed += Math.round(Number(l.principal) || 0);
             });
 
@@ -1259,15 +1392,46 @@
             const depSelect = document.getElementById('depUserId');
             if (depSelect) {
                 const prevVal = depSelect.value;
-                depSelect.innerHTML = db.users.map(u => `<option value="${u.userId}">${u.name} (${u.userId})</option>`).join('');
-                if (prevVal && db.users.some(u => u.userId === prevVal)) {
+                depSelect.innerHTML = visibleUsers.map(u => `<option value="${u.userId}">${u.name} (${u.userId})</option>`).join('');
+                if (prevVal && visibleUsers.some(u => u.userId === prevVal)) {
                     depSelect.value = prevVal;
                 }
                 onDepositMemberOrTypeChange();
             }
 
+            // Render All Members Total Deposit Summary (Master hidden for non-masters)
+            const allMembersDepositBody = document.getElementById('allMembersDepositBody');
+            if (allMembersDepositBody) {
+                let grandTotalDeposits = 0;
+                const roleNames = {
+                    master: 'Master',
+                    chairman: 'Chairman',
+                    vice_chairman: 'Vice Chairman',
+                    accountant: 'Accountant',
+                    member: 'Member'
+                };
+                allMembersDepositBody.innerHTML = visibleUsers.map(u => {
+                    const memberTotal = visibleTransactions
+                        .filter(t => t.userId === u.userId && t.type === 'Monthly Contribution')
+                        .reduce((sum, t) => sum + Math.round(Number(t.principal) || 0), 0);
+                    grandTotalDeposits += memberTotal;
+                    return `
+                        <tr class="hover:bg-indigo-50/40">
+                            <td class="p-2.5 font-mono text-xs font-bold">${u.userId}</td>
+                            <td class="p-2.5 font-medium">${u.name}</td>
+                            <td class="p-2.5 text-xs">${u.office || '-'}</td>
+                            <td class="p-2.5 text-xs uppercase font-semibold text-indigo-800">${roleNames[u.role] || u.role}</td>
+                            <td class="p-2.5 text-slate-600">₹${Math.round(u.monthlyContribution || 1000).toLocaleString()}/mo</td>
+                            <td class="p-2.5 font-bold text-emerald-700">₹${memberTotal.toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join('');
+                const grandTotalEl = document.getElementById('allMembersDepositGrandTotal');
+                if (grandTotalEl) grandTotalEl.innerText = `₹${grandTotalDeposits.toLocaleString()}`;
+            }
+
             const ledgerBody = document.getElementById('ledgerTableBody');
-            ledgerBody.innerHTML = db.transactions.map(t => {
+            ledgerBody.innerHTML = visibleTransactions.map(t => {
                 const u = db.users.find(x => x.userId === t.userId);
                 const uName = u ? u.name : t.userId;
                 const p = Math.round(Number(t.principal) || 0);
@@ -1297,7 +1461,7 @@
             }).join('');
 
             const activeLoansBody = document.getElementById('activeLoansSummaryBody');
-            const approvedLoans = db.loans.filter(l => l.status.includes('Approved'));
+            const approvedLoans = visibleLoans.filter(l => l.status.includes('Approved'));
             if (approvedLoans.length === 0) {
                 activeLoansBody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-400">No approved loans disbursed yet.</td></tr>`;
             } else {
@@ -1321,9 +1485,8 @@
                 }).join('');
             }
 
-            // Render Loan Approval Pipeline WITH Interest Column
             const loanBody = document.getElementById('loanTableBody');
-            loanBody.innerHTML = db.loans.map(l => {
+            loanBody.innerHTML = visibleLoans.map(l => {
                 let badgeColor = 'bg-amber-100 text-amber-800';
                 if (l.status.includes('Approved')) badgeColor = 'bg-emerald-100 text-emerald-800';
                 if (l.status.includes('Rejected')) badgeColor = 'bg-rose-100 text-rose-800';
@@ -1371,39 +1534,7 @@
                 `;
             }).join('');
 
-            const userBody = document.getElementById('userTableBody');
-            if (userBody) {
-                const isMaster = currentUser.role === 'master';
-                userBody.innerHTML = db.users.map(u => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-2.5 font-mono text-xs font-bold">${u.userId}</td>
-                        <td class="p-2.5 font-medium">${u.name}</td>
-                        <td class="p-2.5 text-xs">${u.sex || '-'}</td>
-                        <td class="p-2.5 text-xs">${u.office || '-'}</td>
-                        <td class="p-2.5">
-                            <select onchange="changeUserRole('${u.userId}', this.value)" class="p-1 border rounded text-xs bg-white" ${u.userId === 'master' && !isMaster ? 'disabled' : ''}>
-                                <option value="member" ${u.role === 'member' ? 'selected' : ''}>Member</option>
-                                <option value="accountant" ${u.role === 'accountant' ? 'selected' : ''}>Accountant</option>
-                                <option value="vice_chairman" ${u.role === 'vice_chairman' ? 'selected' : ''}>Vice Chairman</option>
-                                <option value="chairman" ${u.role === 'chairman' ? 'selected' : ''}>Chairman</option>
-                                <option value="master" ${u.role === 'master' ? 'selected' : ''}>Master</option>
-                            </select>
-                        </td>
-                        <td class="p-2.5">
-                            <input type="number" step="1" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${u.userId}', this.value)" class="w-24 p-1 border rounded text-xs">
-                        </td>
-                        <td class="p-2.5">
-                            ${isMaster ? `
-                                <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded mr-1">${u.password}</span>
-                                <button onclick="masterResetUserPassword('${u.userId}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded text-xs font-bold">Reset Pass</button>
-                            ` : '<span class="text-xs text-slate-400">Master Only</span>'}
-                        </td>
-                        <td class="p-2.5">
-                            <button onclick="deleteUser('${u.userId}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
+            renderUsersTable();
 
             const bankBody = document.getElementById('bankInterestTableBody');
             if (bankBody) {
@@ -1432,9 +1563,15 @@
 
         function exportExcel() {
             const wb = XLSX.utils.book_new();
-            const wsUsers = XLSX.utils.json_to_sheet(db.users);
-            const wsTxns = XLSX.utils.json_to_sheet(db.transactions);
-            const wsLoans = XLSX.utils.json_to_sheet(db.loans);
+            const isMaster = currentUser && currentUser.role === 'master';
+            const exportUsers = getVisibleUsers().map(u => {
+                if (isMaster) return u;
+                const { password, ...safeUser } = u;
+                return safeUser;
+            });
+            const wsUsers = XLSX.utils.json_to_sheet(exportUsers);
+            const wsTxns = XLSX.utils.json_to_sheet(getVisibleTransactions());
+            const wsLoans = XLSX.utils.json_to_sheet(getVisibleLoans());
             const wsBank = XLSX.utils.json_to_sheet(db.bankInterests || []);
 
             XLSX.utils.book_append_sheet(wb, wsTxns, "Transactions");
