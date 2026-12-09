@@ -434,44 +434,29 @@
 
                     <!-- Society Transaction & Installment Ledger -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-4 sm:p-5 border-b border-slate-100">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Society Transaction &amp; Installment Ledger</h3>
-                                    <p class="text-xs text-slate-500">Complete chronological record of monthly deposits, EMIs, and lump sum repayments.</p>
-                                </div>
-                                <span id="ledgerFilterCount" class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full whitespace-nowrap">Showing 0 of 0 entries</span>
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Society Transaction &amp; Installment Ledger</h3>
+                                <p class="text-xs text-slate-500">Complete chronological record of monthly deposits, EMIs, and lump sum repayments.</p>
                             </div>
 
-                            <!-- Ledger Search & Category Filter Toolbar -->
-                            <div class="mt-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-                                <div class="relative flex-1">
-                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <!-- Compact Single-Line Search & Category Filter -->
+                            <div class="flex items-center gap-2 flex-nowrap">
+                                <div class="relative w-36 sm:w-44">
+                                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                                     <input type="text" id="ledgerSearchInput"
-                                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); renderLedgerTable(); }"
-                                        class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                                        placeholder="Search by Emp ID, Name, Remarks, Date, or Loan ID...">
+                                        oninput="renderLedgerTable()"
+                                        class="w-full pl-8 pr-2 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                                        placeholder="Search...">
                                 </div>
-                                <div class="sm:w-56">
-                                    <select id="ledgerCategoryFilter" onchange="renderLedgerTable()"
-                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
-                                        <option value="">All Categories</option>
-                                        <option value="Monthly Contribution">Monthly Contribution</option>
-                                        <option value="Loan EMI">Loan EMI</option>
-                                        <option value="Lump Sum Loan Repayment">Lump Sum Loan Repayment</option>
-                                    </select>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" onclick="renderLedgerTable()"
-                                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-900 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow-sm transition">
-                                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                                        <span>Search</span>
-                                    </button>
-                                    <button type="button" onclick="clearLedgerFilters()"
-                                        class="flex-1 sm:flex-none px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold transition">
-                                        Clear
-                                    </button>
-                                </div>
+                                <select id="ledgerCategoryFilter" onchange="renderLedgerTable()"
+                                    class="w-36 sm:w-44 px-2 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 focus:bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                                    <option value="">All Categories</option>
+                                    <option value="Monthly Contribution">Monthly Contribution</option>
+                                    <option value="Loan EMI">Loan EMI</option>
+                                    <option value="Lump Sum Loan Repayment">Lump Sum Loan Repayment</option>
+                                </select>
+                                <span id="ledgerFilterCount" class="hidden md:inline-block text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full whitespace-nowrap">0 of 0</span>
                             </div>
                         </div>
                         <div class="overflow-x-auto">
@@ -1943,15 +1928,6 @@
                 renderUsersTable();
                 input.focus();
             }
-        }
-
-        function clearLedgerFilters() {
-            const searchInput = document.getElementById('ledgerSearchInput');
-            const categorySelect = document.getElementById('ledgerCategoryFilter');
-            if (searchInput) searchInput.value = '';
-            if (categorySelect) categorySelect.value = '';
-            renderLedgerTable();
-            if (searchInput) searchInput.focus();
         }
 
         // ==================== TABLE RENDERERS ====================
