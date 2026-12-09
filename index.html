@@ -3,208 +3,374 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Future Secure RMS Society</title>
-    <!-- Tailwind CSS -->
+    <title>Future Secure RMS Society — Cooperative Savings & Credit Portal</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS for Excel Upload/Download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- html2pdf for PDF Download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
         .tab-content { display: none; }
-        .tab-content.active { display: block; }
+        .tab-content.active { display: block; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter { animation: toastIn 0.22s ease-out forwards; }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800">
+<body class="bg-slate-50 min-h-screen text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
 
-    <!-- Top Navigation Bar -->
-    <nav class="bg-indigo-950 text-white shadow-lg p-4 flex flex-wrap justify-between items-center gap-3">
-        <div class="flex items-center space-x-3">
-            <div class="bg-indigo-600 p-2.5 rounded-xl font-extrabold text-xl shadow">FS</div>
-            <div>
-                <h1 class="font-bold text-lg md:text-xl leading-tight">Future Secure RMS Society</h1>
-                <div class="flex items-center space-x-2 text-xs text-indigo-300">
-                    <span id="autoSaveStatus">Auto-Save: Ready</span>
-                    <span>•</span>
-                    <span id="cloudStatusBadge" class="text-amber-300 font-semibold">Local Mode</span>
+    <!-- ==================== AUTHENTICATION VIEW (FULL VIEWPORT) ==================== -->
+    <div id="authView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 relative overflow-hidden">
+        <!-- Subtle Decorative Glows -->
+        <div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+        <div class="w-full max-w-md relative z-10">
+            <!-- Brand Header -->
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-extrabold text-2xl shadow-lg shadow-indigo-950/50 border border-indigo-400/30 mb-3">
+                    FS
                 </div>
-            </div>
-        </div>
-        <div id="navUserSection" class="hidden flex flex-wrap items-center gap-2">
-            <span id="currentUserBadge" class="bg-indigo-800 border border-indigo-600 px-3 py-1 rounded-full text-xs md:text-sm font-medium"></span>
-            <button onclick="openPasswordModal()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded text-xs font-semibold transition">🔑 Change Password</button>
-            <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-3 py-1 rounded text-xs font-semibold transition">Logout</button>
-        </div>
-    </nav>
-
-    <!-- Main Container -->
-    <div class="max-w-7xl mx-auto p-3 md:p-6">
-
-        <!-- AUTHENTICATION VIEW (Login Only - Registration is Master Only) -->
-        <div id="authView" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg overflow-hidden p-6 mt-6 border border-slate-200">
-            <div class="border-b pb-3 mb-6 text-center">
-                <h2 class="text-lg font-bold text-indigo-900">Member Login</h2>
-                <p class="text-xs text-slate-500 mt-1">New member registrations are handled by the Master Admin.</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Future Secure RMS Society</h1>
+                <p class="text-sm text-indigo-200/80 mt-1 font-medium">Cooperative Savings &amp; Credit Portal</p>
             </div>
 
-            <!-- Login Form -->
-            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700">User ID (Employee ID)</label>
-                    <input type="text" id="loginUserId" required class="w-full mt-1 p-2.5 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter Employee ID">
+            <!-- Login Card -->
+            <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl shadow-slate-950/60 border border-white/20 p-6 sm:p-8">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-slate-900">Member Sign In</h2>
+                    <p class="text-xs text-slate-500 mt-1">Enter your verified Employee ID and password to access your passbook.</p>
                 </div>
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700">Password</label>
-                    <input type="password" id="loginPassword" required class="w-full mt-1 p-2.5 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter Password">
-                </div>
-                <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-lg transition shadow">Login to Society Portal</button>
-                
-                <div class="text-xs text-slate-500 mt-4 bg-slate-50 p-3 rounded-lg border">
-                    <p class="font-bold text-slate-700 mb-1">Forgot Password or New Member?</p>
-                    <p class="mb-2">Contact the <b>Master Admin</b> for new registration or password reset.</p>
-                    <hr class="my-2">
-                    <p class="font-semibold text-slate-700 mb-1">Default Demo IDs:</p>
-                    <p>• <b>Master:</b> <code class="bg-slate-200 px-1">master</code> / Pass: <code class="bg-slate-200 px-1">master123</code></p>
-                    <p>• <b>Chairman:</b> <code class="bg-slate-200 px-1">chair</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
-                    <p>• <b>Vice Chairman:</b> <code class="bg-slate-200 px-1">vchair</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
-                    <p>• <b>Accountant:</b> <code class="bg-slate-200 px-1">acc</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
-                    <p>• <b>Member:</b> <code class="bg-slate-200 px-1">EMP101</code> / Pass: <code class="bg-slate-200 px-1">123</code></p>
-                </div>
-            </form>
-        </div>
 
-        <!-- MAIN DASHBOARD VIEW -->
-        <div id="dashboardView" class="hidden">
-            
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="loginUserId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Employee ID (User ID)</label>
+                        <div class="relative">
+                            <i data-lucide="id-card" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="loginUserId" required autocomplete="username"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 outline-none transition"
+                                placeholder="Enter Employee ID">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="loginPassword" required autocomplete="current-password"
+                                class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 outline-none transition"
+                                placeholder="Enter Password">
+                            <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Toggle password visibility"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition">
+                                <i id="loginPassEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full mt-2 bg-gradient-to-r from-indigo-900 to-indigo-700 hover:from-indigo-800 hover:to-indigo-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-900/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Sign In to Portal</span>
+                    </button>
+                </form>
+
+                <!-- Clean Security Notice (No Demo IDs) -->
+                <div class="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <span class="font-semibold text-slate-800">Security Notice:</span> New member registrations and password resets are handled exclusively by the Master Admin.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-center text-[11px] text-indigo-300/60 mt-5">
+                Protected Cooperative Portal • Auto-Sync Enabled
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN DASHBOARD VIEW ==================== -->
+    <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+
+        <!-- Sticky Top Navigation Bar -->
+        <nav class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800/80 shadow-sm">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- Left: Brand + Sync Pills -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center font-extrabold text-lg shadow-inner border border-indigo-400/30">
+                        FS
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Future Secure RMS Society</h1>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span id="autoSaveStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                                Auto-Save: Ready
+                            </span>
+                            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Local Mode
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: User Avatar + Profile + Logout -->
+                <div id="navUserSection" class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-800 pl-1.5 pr-3 py-1 rounded-full">
+                        <div id="navUserAvatar" class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+                            U
+                        </div>
+                        <div class="leading-tight">
+                            <div id="navUserName" class="text-xs font-bold text-white">Member</div>
+                            <div id="navUserMeta" class="text-[10px] text-indigo-300 font-mono-num">ID • ROLE</div>
+                        </div>
+                    </div>
+
+                    <button onclick="openProfileModal('details')" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold transition">
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                        <span>Edit Profile</span>
+                    </button>
+
+                    <button onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-600/90 hover:bg-rose-600 text-white px-3 py-2 rounded-xl text-xs font-semibold transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Wrapper -->
+        <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1">
+
             <!-- Printable Area Wrapper -->
-            <div id="printableArea">
-                
-                <!-- SOCIETY FINANCIAL OVERVIEW (Global Corpus Card) -->
-                <div class="bg-white p-4 md:p-5 rounded-2xl shadow mb-5 border-l-4 border-indigo-700">
-                    <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+            <div id="printableArea" class="space-y-5">
+
+                <!-- 1. SOCIETY FINANCIAL CORPUS HERO STRIP -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div>
-                            <h2 class="text-lg md:text-xl font-bold text-indigo-950">Future Secure RMS Society — Financial Corpus</h2>
-                            <p class="text-xs text-slate-500">Available Corpus automatically deducts disbursed approved loans and adds EMI repayments + Bank Interest</p>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Society Financial Corpus</h2>
+                            <p class="text-xs text-slate-500">Available Corpus automatically deducts disbursed approved loans and adds EMI repayments + Bank Interest.</p>
                         </div>
-                        <span id="activeFormulaBadge" class="bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full text-xs font-semibold"></span>
+                        <span id="activeFormulaBadge" class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200/80 px-3 py-1 rounded-full text-xs font-mono-num font-semibold"></span>
                     </div>
 
-                    <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-center">
-                        <div class="bg-slate-50 p-3 rounded-xl border">
-                            <p class="text-[11px] text-slate-500 font-medium">Total Member Monthly Deposit</p>
-                            <p class="text-base md:text-lg font-bold text-emerald-700" id="statTotalMonthlyDeposit">₹0</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                        <!-- Featured Net Available Corpus Card -->
+                        <div class="lg:col-span-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col justify-between relative overflow-hidden">
+                            <div class="pointer-events-none absolute -right-8 -top-8 w-32 h-32 bg-indigo-400/15 rounded-full blur-2xl"></div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Net Available Corpus</span>
+                                <span class="p-1.5 rounded-lg bg-white/10">
+                                    <i data-lucide="landmark" class="w-4 h-4 text-indigo-200"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3">
+                                <p id="statAvailableCorpus" class="text-2xl sm:text-3xl font-extrabold font-mono-num tracking-tight">₹0</p>
+                                <p class="text-[11px] text-indigo-200/80 mt-1">Live liquid society balance</p>
+                            </div>
                         </div>
-                        <div class="bg-slate-50 p-3 rounded-xl border">
-                            <p class="text-[11px] text-slate-500 font-medium">Loan Interest & Fee Collected</p>
-                            <p class="text-base md:text-lg font-bold text-amber-600" id="statTotalInterest">₹0</p>
-                        </div>
-                        <div class="bg-slate-50 p-3 rounded-xl border">
-                            <p class="text-[11px] text-slate-500 font-medium">Bank Interest Added</p>
-                            <p class="text-base md:text-lg font-bold text-blue-600" id="statBankInterest">₹0</p>
-                        </div>
-                        <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
-                            <p class="text-[11px] text-rose-700 font-medium">Total Loans Disbursed (-)</p>
-                            <p class="text-base md:text-lg font-bold text-rose-700" id="statLoansDisbursed">₹0</p>
-                        </div>
-                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-                            <p class="text-[11px] text-emerald-700 font-medium">Loan Principal Repaid (+)</p>
-                            <p class="text-base md:text-lg font-bold text-emerald-700" id="statLoansRepaid">₹0</p>
-                        </div>
-                        <div class="bg-indigo-900 text-white p-3 rounded-xl shadow">
-                            <p class="text-[11px] text-indigo-200 font-semibold uppercase">Net Available Corpus</p>
-                            <p class="text-lg md:text-xl font-extrabold" id="statAvailableCorpus">₹0</p>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- PERSONAL MEMBER PASSBOOK SUMMARY (Separated Monthly Deposit vs Loan) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <!-- Box 1: My Monthly Contribution Only -->
-                    <div class="bg-white p-4 rounded-xl shadow border-t-4 border-emerald-600">
-                        <div class="flex justify-between items-center mb-2">
-                            <h3 class="font-bold text-slate-800 text-sm md:text-base">📗 My Contribution Passbook (Only Monthly Deposits)</h3>
-                            <span id="myPostBadge" class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded text-xs font-bold uppercase"></span>
+                        <!-- 5 Supporting Metric Cards -->
+                        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                            <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/80 flex flex-col justify-between">
+                                <span class="text-[11px] font-semibold text-slate-500 leading-snug">Total Monthly Deposit</span>
+                                <p id="statTotalMonthlyDeposit" class="text-base sm:text-lg font-bold font-mono-num text-emerald-700 mt-2">₹0</p>
+                            </div>
+                            <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/80 flex flex-col justify-between">
+                                <span class="text-[11px] font-semibold text-slate-500 leading-snug">Loan Interest &amp; Fee</span>
+                                <p id="statTotalInterest" class="text-base sm:text-lg font-bold font-mono-num text-amber-600 mt-2">₹0</p>
+                            </div>
+                            <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/80 flex flex-col justify-between">
+                                <span class="text-[11px] font-semibold text-slate-500 leading-snug">Bank Interest Added</span>
+                                <p id="statBankInterest" class="text-base sm:text-lg font-bold font-mono-num text-blue-600 mt-2">₹0</p>
+                            </div>
+                            <div class="bg-rose-50/70 rounded-2xl p-3.5 border border-rose-200/70 flex flex-col justify-between">
+                                <span class="text-[11px] font-semibold text-rose-700 leading-snug">Loans Disbursed (-)</span>
+                                <p id="statLoansDisbursed" class="text-base sm:text-lg font-bold font-mono-num text-rose-700 mt-2">₹0</p>
+                            </div>
+                            <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200/70 flex flex-col justify-between col-span-2 sm:col-span-1">
+                                <span class="text-[11px] font-semibold text-emerald-700 leading-snug">Principal Repaid (+)</span>
+                                <p id="statLoansRepaid" class="text-base sm:text-lg font-bold font-mono-num text-emerald-700 mt-2">₹0</p>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 text-center mt-3">
-                            <div class="p-2.5 bg-slate-50 rounded-lg border">
-                                <span class="text-[11px] text-slate-500 block">Employee ID & Office</span>
-                                <strong id="myEmpOffice" class="text-xs md:text-sm text-slate-800"></strong>
+                    </div>
+                </section>
+
+                <!-- 2. PERSONAL PASSBOOK & LOAN SUMMARY DUAL CARDS -->
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Card 1: My Contribution Passbook -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200/70">
+                                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">My Contribution Passbook</h3>
+                                    <p class="text-[11px] text-slate-500">Monthly deposits only</p>
+                                </div>
                             </div>
-                            <div class="p-2.5 bg-slate-50 rounded-lg border">
-                                <span class="text-[11px] text-slate-500 block">Monthly Rate</span>
-                                <strong id="myMonthlyRate" class="text-sm md:text-base text-indigo-700">₹0</strong>
+                            <div class="flex items-center gap-2">
+                                <span id="myPostBadge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"></span>
                             </div>
-                            <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
-                                <span class="text-[11px] text-emerald-800 font-semibold block">My Total Monthly Deposit</span>
-                                <strong id="myMonthlyPrincipalTotal" class="text-base md:text-lg text-emerald-700">₹0</strong>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/70">
+                                <span class="text-[11px] text-slate-500 block font-medium">Employee ID &amp; Office</span>
+                                <strong id="myEmpOffice" class="text-xs sm:text-sm text-slate-800 font-semibold mt-0.5 block truncate"></strong>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/70">
+                                <span class="text-[11px] text-slate-500 block font-medium">Monthly Rate</span>
+                                <strong id="myMonthlyRate" class="text-sm sm:text-base text-indigo-700 font-mono-num font-bold mt-0.5 block">₹0</strong>
+                            </div>
+                            <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/80">
+                                <span class="text-[11px] text-emerald-800 block font-semibold">My Total Monthly Deposit</span>
+                                <strong id="myMonthlyPrincipalTotal" class="text-base sm:text-lg text-emerald-700 font-mono-num font-extrabold mt-0.5 block">₹0</strong>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Box 2: My Personal Loan Account Summary -->
-                    <div class="bg-white p-4 rounded-xl shadow border-t-4 border-amber-500">
-                        <div class="flex justify-between items-center mb-2">
-                            <h3 class="font-bold text-slate-800 text-sm md:text-base">📙 My Loan Summary (Taken, Paid & Remaining)</h3>
-                            <span id="myLoanEmiProgress" class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded text-xs font-bold">No Active Loan</span>
+                    <!-- Card 2: My Personal Loan Account Summary -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200/70">
+                                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">My Personal Loan Summary</h3>
+                                    <p class="text-[11px] text-slate-500">Taken, paid &amp; remaining balance</p>
+                                </div>
+                            </div>
+                            <span id="myLoanEmiProgress" class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono-num">No Active Loan</span>
                         </div>
-                        <div class="grid grid-cols-4 gap-2 text-center mt-3">
-                            <div class="p-2 bg-slate-50 rounded-lg border">
-                                <span class="text-[11px] text-slate-500 block">Loan Taken (P)</span>
-                                <strong id="myLoanTaken" class="text-xs md:text-sm text-slate-800">₹0</strong>
-                            </div>
-                            <div class="p-2 bg-slate-50 rounded-lg border">
-                                <span class="text-[11px] text-slate-500 block">Total Payable</span>
-                                <strong id="myLoanPayable" class="text-xs md:text-sm text-indigo-800">₹0</strong>
-                            </div>
-                            <div class="p-2 bg-emerald-50 rounded-lg border border-emerald-200">
-                                <span class="text-[11px] text-emerald-700 block">Total Paid</span>
-                                <strong id="myLoanPaid" class="text-xs md:text-sm text-emerald-700">₹0</strong>
-                            </div>
-                            <div class="p-2 bg-rose-50 rounded-lg border border-rose-200">
-                                <span class="text-[11px] text-rose-700 font-semibold block">Balance Left</span>
-                                <strong id="myLoanRemaining" class="text-sm md:text-base text-rose-700">₹0</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Navigation & Action Toolbar -->
-                <div class="flex flex-wrap gap-2 mb-6 bg-white p-3 rounded-xl shadow items-center justify-between">
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="switchTab('tabOverview')" class="tab-btn bg-indigo-900 text-white px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold">1. Ledger & Deposits</button>
-                        <button onclick="switchTab('tabLoans')" class="tab-btn bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold">2. Loan Workflow & Member Wise Status</button>
-                        <button onclick="switchTab('tabCalculator')" class="tab-btn bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold">3. Lump Sum & EMI Calc</button>
-                        <button id="btnTabUsers" onclick="switchTab('tabUsers')" class="tab-btn hidden bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold">4. Users, Posts & Password Reset</button>
-                        <button id="btnTabMaster" onclick="switchTab('tabMaster')" class="tab-btn hidden bg-purple-700 hover:bg-purple-800 text-white px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold">⚙️ Master Settings & Bank Interest</button>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/70">
+                                <span class="text-[11px] text-slate-500 block font-medium">Loan Taken (P)</span>
+                                <strong id="myLoanTaken" class="text-xs sm:text-sm text-slate-800 font-mono-num font-bold mt-0.5 block">₹0</strong>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/70">
+                                <span class="text-[11px] text-slate-500 block font-medium">Total Payable</span>
+                                <strong id="myLoanPayable" class="text-xs sm:text-sm text-indigo-800 font-mono-num font-bold mt-0.5 block">₹0</strong>
+                            </div>
+                            <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/80">
+                                <span class="text-[11px] text-emerald-700 block font-medium">Total Paid</span>
+                                <strong id="myLoanPaid" class="text-xs sm:text-sm text-emerald-700 font-mono-num font-bold mt-0.5 block">₹0</strong>
+                            </div>
+                            <div class="p-3 bg-rose-50/80 rounded-xl border border-rose-200/80">
+                                <span class="text-[11px] text-rose-700 block font-semibold">Balance Left</span>
+                                <strong id="myLoanRemaining" class="text-sm sm:text-base text-rose-700 font-mono-num font-extrabold mt-0.5 block">₹0</strong>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="manualSave()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-bold">💾 Save</button>
-                        <button onclick="exportPDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded text-xs font-bold">📄 PDF</button>
-                        <button onclick="exportExcel()" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1.5 rounded text-xs font-bold">📊 Export Excel</button>
-                        <label class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded text-xs font-bold cursor-pointer">
-                            📂 Upload Excel
+                </section>
+
+                <!-- 3. SEGMENTED NAVIGATION & ACTION TOOLBAR -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Segmented Pill Tabs -->
+                    <div class="flex flex-wrap items-center gap-1 bg-slate-100/90 p-1 rounded-xl">
+                        <button id="tabBtn-tabOverview" onclick="switchTab('tabOverview')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+                            1. Ledger &amp; Deposits
+                        </button>
+                        <button id="tabBtn-tabLoans" onclick="switchTab('tabLoans')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+                            2. Loan Workflow &amp; Status
+                        </button>
+                        <button id="tabBtn-tabCalculator" onclick="switchTab('tabCalculator')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+                            3. Lump Sum &amp; EMI Calc
+                        </button>
+                        <button id="btnTabUsers" onclick="switchTab('tabUsers')" class="tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+                            4. Users &amp; Posts
+                        </button>
+                        <button id="btnTabMaster" onclick="switchTab('tabMaster')" class="tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+                            5. Master Settings
+                        </button>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="manualSave()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Save</span>
+                        </button>
+                        <button onclick="exportPDF()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>PDF</span>
+                        </button>
+                        <button onclick="exportExcel()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Export Excel</span>
+                        </button>
+                        <label class="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Upload Excel</span>
                             <input type="file" id="excelUpload" accept=".xlsx, .xls" class="hidden" onchange="importExcel(event)">
                         </label>
                     </div>
-                </div>
+                </section>
 
-                <!-- TAB 1: DASHBOARD, DEPOSIT ENTRY & LEDGER -->
-                <div id="tabOverview" class="tab-content active space-y-6">
-                    
+                <!-- ==================== TAB 1: LEDGER & DEPOSITS ==================== -->
+                <div id="tabOverview" class="tab-content active space-y-5">
+
                     <!-- Accountant / Master Deposit Entry Box -->
-                    <div id="accountantDepositBox" class="hidden bg-white p-5 rounded-xl shadow border-t-4 border-emerald-600">
-                        <h3 class="font-bold text-base md:text-lg mb-1">Record Member Deposit / Loan EMI / Lump Sum (Accountant & Master Only)</h3>
-                        <p class="text-xs text-slate-500 mb-3">When selecting "Loan EMI", the system automatically tracks installment numbers like <b>1/12, 2/12</b> or <b>1/24, 2/24</b>.</p>
-                        
-                        <form onsubmit="handleAddDeposit(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                    <div id="accountantDepositBox" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <div class="flex items-center gap-2.5 mb-1">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200/70">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            </span>
                             <div>
-                                <label class="text-xs font-semibold">Select Member (Emp ID)</label>
-                                <select id="depUserId" required class="w-full p-2 border rounded mt-1 text-sm bg-white" onchange="onDepositMemberOrTypeChange()"></select>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Record Member Deposit / Loan EMI / Lump Sum</h3>
+                                <p class="text-xs text-slate-500">Accountant &amp; Master Only • Selecting "Loan EMI" automatically tracks installment fractions like <b>1/12</b> or <b>2/24</b>.</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleAddDeposit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mt-4">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Select Member (Emp ID)</label>
+                                <select id="depUserId" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" onchange="onDepositMemberOrTypeChange()"></select>
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Payment Type</label>
-                                <select id="depType" required class="w-full p-2 border rounded mt-1 text-sm bg-white" onchange="onDepositMemberOrTypeChange()">
+                                <label class="text-xs font-semibold text-slate-600">Payment Type</label>
+                                <select id="depType" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" onchange="onDepositMemberOrTypeChange()">
                                     <option value="Monthly Contribution">Monthly Contribution</option>
                                     <option value="Loan EMI">Loan EMI (Installment)</option>
                                     <option value="Lump Sum Loan Repayment">Lump Sum Loan Repayment</option>
@@ -212,402 +378,630 @@
                             </div>
                             <div id="depLoanSelectWrapper" class="hidden">
                                 <label class="text-xs font-semibold text-indigo-800">Select Active Loan</label>
-                                <select id="depLoanId" class="w-full p-2 border border-indigo-300 rounded mt-1 text-sm bg-indigo-50" onchange="fillLoanEmiDetails()"></select>
+                                <select id="depLoanId" class="w-full p-2.5 border border-indigo-300 rounded-xl mt-1 text-sm bg-indigo-50/70 focus:bg-white outline-none" onchange="fillLoanEmiDetails()"></select>
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Principal Amount (₹)</label>
-                                <input type="number" step="1" id="depPrincipal" required class="w-full p-2 border rounded mt-1 text-sm" placeholder="Whole No.">
+                                <label class="text-xs font-semibold text-slate-600">Principal Amount (₹)</label>
+                                <input type="number" step="1" id="depPrincipal" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="Whole No.">
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Interest (Whole No. ₹)</label>
-                                <input type="number" step="1" id="depInterest" value="0" required class="w-full p-2 border rounded mt-1 text-sm">
+                                <label class="text-xs font-semibold text-slate-600">Interest (Whole No. ₹)</label>
+                                <input type="number" step="1" id="depInterest" value="0" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Installment / Remarks</label>
-                                <input type="text" id="depNotes" class="w-full p-2 border rounded mt-1 text-sm" placeholder="e.g. EMI 1/12">
+                                <label class="text-xs font-semibold text-slate-600">Installment / Remarks</label>
+                                <input type="text" id="depNotes" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. EMI 1/12">
                             </div>
-                            <div class="md:col-span-6 flex justify-end">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm shadow">✅ Save Entry to Member Account</button>
+                            <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
+                                <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>Save Entry to Member Account</span>
+                                </button>
                             </div>
                         </form>
                     </div>
 
-                    <!-- ALL MEMBERS TOTAL DEPOSIT SUMMARY (VISIBLE TO ALL) -->
-                    <div class="bg-white p-5 rounded-xl shadow overflow-x-auto border-t-4 border-indigo-600">
-                        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                    <!-- All Members Total Deposit Summary -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
                             <div>
-                                <h3 class="font-bold text-base md:text-lg">💰 All Members Total Deposit Summary</h3>
-                                <p class="text-xs text-slate-500">Total monthly contribution deposited by each member (visible to all society members).</p>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">All Members Total Deposit Summary</h3>
+                                <p class="text-xs text-slate-500">Total monthly contribution deposited by each member.</p>
                             </div>
                         </div>
-                        <table class="w-full text-left border-collapse text-xs md:text-sm">
-                            <thead>
-                                <tr class="bg-indigo-50 border-b text-indigo-950">
-                                    <th class="p-2.5">Employee ID</th>
-                                    <th class="p-2.5">Member Name</th>
-                                    <th class="p-2.5">Office</th>
-                                    <th class="p-2.5">Post</th>
-                                    <th class="p-2.5">Monthly Rate (₹)</th>
-                                    <th class="p-2.5">Total Monthly Deposit (₹)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="allMembersDepositBody" class="divide-y"></tbody>
-                            <tfoot>
-                                <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold">
-                                    <td colspan="5" class="p-2.5 text-right text-slate-700">Grand Total (All Members Monthly Deposits):</td>
-                                    <td id="allMembersDepositGrandTotal" class="p-2.5 text-emerald-700 text-sm md:text-base">₹0</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-4 py-3 font-semibold">Employee ID</th>
+                                        <th class="px-4 py-3 font-semibold">Member Name</th>
+                                        <th class="px-4 py-3 font-semibold">Office</th>
+                                        <th class="px-4 py-3 font-semibold">Post</th>
+                                        <th class="px-4 py-3 font-semibold">Monthly Rate (₹)</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Monthly Deposit (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allMembersDepositBody" class="divide-y divide-slate-100"></tbody>
+                                <tfoot>
+                                    <tr class="bg-slate-50/90 border-t-2 border-slate-200 font-bold">
+                                        <td colspan="5" class="px-4 py-3 text-right text-slate-700">Grand Total (All Members Monthly Deposits):</td>
+                                        <td id="allMembersDepositGrandTotal" class="px-4 py-3 text-right text-emerald-700 font-mono-num text-sm sm:text-base">₹0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
 
-                    <!-- Transaction Ledger Table -->
-                    <div class="bg-white p-5 rounded-xl shadow overflow-x-auto">
-                        <div class="flex justify-between items-center mb-3">
-                            <h3 class="font-bold text-base md:text-lg">Society Transaction & Installment Ledger</h3>
+                    <!-- Society Transaction & Installment Ledger -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Society Transaction &amp; Installment Ledger</h3>
+                                    <p class="text-xs text-slate-500">Complete chronological record of monthly deposits, EMIs, and lump sum repayments.</p>
+                                </div>
+                                <span id="ledgerFilterCount" class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full whitespace-nowrap">Showing 0 of 0 entries</span>
+                            </div>
+
+                            <!-- Ledger Search & Category Filter Toolbar -->
+                            <div class="mt-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                                <div class="relative flex-1">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="ledgerSearchInput"
+                                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); renderLedgerTable(); }"
+                                        class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                                        placeholder="Search by Emp ID, Name, Remarks, Date, or Loan ID...">
+                                </div>
+                                <div class="sm:w-56">
+                                    <select id="ledgerCategoryFilter" onchange="renderLedgerTable()"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                                        <option value="">All Categories</option>
+                                        <option value="Monthly Contribution">Monthly Contribution</option>
+                                        <option value="Loan EMI">Loan EMI</option>
+                                        <option value="Lump Sum Loan Repayment">Lump Sum Loan Repayment</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="renderLedgerTable()"
+                                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-900 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                                        <span>Search</span>
+                                    </button>
+                                    <button type="button" onclick="clearLedgerFilters()"
+                                        class="flex-1 sm:flex-none px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold transition">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                        <table class="w-full text-left border-collapse text-xs md:text-sm">
-                            <thead>
-                                <tr class="bg-slate-100 border-b">
-                                    <th class="p-2.5">Date</th>
-                                    <th class="p-2.5">Employee ID</th>
-                                    <th class="p-2.5">Member Name</th>
-                                    <th class="p-2.5">Category</th>
-                                    <th class="p-2.5">Installment No.</th>
-                                    <th class="p-2.5">Principal (₹)</th>
-                                    <th class="p-2.5">Interest (₹)</th>
-                                    <th class="p-2.5">Total Deposited (₹)</th>
-                                    <th class="p-2.5">Remarks</th>
-                                    <th class="p-2.5">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ledgerTableBody" class="divide-y"></tbody>
-                        </table>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-4 py-3 font-semibold">Date</th>
+                                        <th class="px-4 py-3 font-semibold">Employee ID</th>
+                                        <th class="px-4 py-3 font-semibold">Member Name</th>
+                                        <th class="px-4 py-3 font-semibold">Category</th>
+                                        <th class="px-4 py-3 font-semibold">Installment</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Principal (₹)</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Interest (₹)</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total (₹)</th>
+                                        <th class="px-4 py-3 font-semibold">Remarks</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
-                <!-- TAB 2: LOAN APPLICATION, APPROVAL WORKFLOW & MEMBER LOAN TRACKING -->
-                <div id="tabLoans" class="tab-content space-y-6">
-                    
+                <!-- ==================== TAB 2: LOAN WORKFLOW & MEMBER STATUS ==================== -->
+                <div id="tabLoans" class="tab-content space-y-5">
+
                     <!-- Apply for Loan Form -->
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-indigo-600">
-                        <h3 class="font-bold text-base md:text-lg mb-1">Apply for Society Loan</h3>
-                        <p class="text-xs text-slate-500 mb-4">Approval Hierarchy: <b>Member Applies ➔ Accountant ➔ Vice Chairman (Forwards to Chairman OR Approves in Chairman's absence) ➔ Chairman</b></p>
-                        
-                        <form onsubmit="handleLoanApply(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Apply for Society Loan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">
+                            Approval Hierarchy: <span class="font-semibold text-slate-700">Member Applies ➔ Accountant ➔ Vice Chairman (Forwards to Chairman OR Approves in Chairman's absence) ➔ Chairman</span>
+                        </p>
+
+                        <form onsubmit="handleLoanApply(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
                             <div>
-                                <label class="text-xs font-semibold">Loan Principal Amount (₹)</label>
-                                <input type="number" id="loanAmount" required min="100" step="1" oninput="previewLoanCalc()" class="w-full p-2 border rounded mt-1 text-sm" placeholder="e.g. 50000">
+                                <label class="text-xs font-semibold text-slate-600">Loan Principal Amount (₹)</label>
+                                <input type="number" id="loanAmount" required min="100" step="1" oninput="previewLoanCalc()"
+                                    class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                                    placeholder="e.g. 50000">
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Time (in Months)</label>
-                                <input type="number" id="loanMonths" required min="1" max="240" step="1" oninput="previewLoanCalc()" class="w-full p-2 border rounded mt-1 text-sm" placeholder="e.g. 12 or 24">
+                                <label class="text-xs font-semibold text-slate-600">Time (in Months)</label>
+                                <input type="number" id="loanMonths" required min="1" max="240" step="1" oninput="previewLoanCalc()"
+                                    class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                                    placeholder="e.g. 12 or 24">
                             </div>
                             <div>
-                                <label class="text-xs font-semibold">Purpose of Loan</label>
-                                <input type="text" id="loanPurpose" required class="w-full p-2 border rounded mt-1 text-sm" placeholder="Medical, Education, Marriage">
+                                <label class="text-xs font-semibold text-slate-600">Purpose of Loan</label>
+                                <input type="text" id="loanPurpose" required
+                                    class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                                    placeholder="Medical, Education, Marriage">
                             </div>
                             <div>
-                                <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2 rounded-lg text-sm shadow">Submit Loan Request</button>
+                                <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm transition">
+                                    Submit Loan Request
+                                </button>
                             </div>
                         </form>
-                        
-                        <!-- Single Unified Formula Preview Box -->
-                        <div id="loanPreviewBox" class="mt-4 p-3.5 bg-indigo-50 rounded-xl border border-indigo-200 text-xs hidden">
-                            <p class="font-bold text-indigo-950 mb-1" id="previewFormulaLabel">Society Formula Calculation (Rounded to Nearest Whole No.):</p>
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
-                                <div class="bg-white p-2 rounded border">
+
+                        <!-- Live Unified Formula Preview Box -->
+                        <div id="loanPreviewBox" class="mt-4 p-4 bg-indigo-50/70 rounded-2xl border border-indigo-200/80 text-xs hidden">
+                            <p class="font-bold text-indigo-950 mb-2.5" id="previewFormulaLabel">Society Formula Calculation (Rounded to Nearest Whole No.):</p>
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="bg-white p-3 rounded-xl border border-slate-200/70">
                                     <span class="text-slate-500 block">Principal Amount</span>
-                                    <strong id="prevPrincipal" class="text-sm">₹0</strong>
+                                    <strong id="prevPrincipal" class="text-sm font-mono-num text-slate-900 mt-0.5 block">₹0</strong>
                                 </div>
-                                <div class="bg-white p-2 rounded border">
-                                    <span class="text-slate-500 block">Interest (Principal * Rate / 100)</span>
-                                    <strong id="prevInterest" class="text-sm text-amber-700">₹0</strong>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                                    <span class="text-slate-500 block">Interest (Formula)</span>
+                                    <strong id="prevInterest" class="text-sm font-mono-num text-amber-700 mt-0.5 block">₹0</strong>
                                 </div>
-                                <div class="bg-white p-2 rounded border">
+                                <div class="bg-white p-3 rounded-xl border border-slate-200/70">
                                     <span class="text-slate-500 block">Total Payable Amount</span>
-                                    <strong id="prevTotalPayable" class="text-sm text-indigo-800">₹0</strong>
+                                    <strong id="prevTotalPayable" class="text-sm font-mono-num text-indigo-800 mt-0.5 block">₹0</strong>
                                 </div>
-                                <div class="bg-emerald-50 p-2 rounded border border-emerald-200">
+                                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
                                     <span class="text-emerald-800 block font-semibold">Monthly EMI (Whole No.)</span>
-                                    <strong id="prevEMI" class="text-base text-emerald-700">₹0 / mo</strong>
+                                    <strong id="prevEMI" class="text-base font-mono-num text-emerald-700 mt-0.5 block">₹0 / mo</strong>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Member-Wise Active Loan Balance Summary -->
-                    <div class="bg-white p-5 rounded-xl shadow overflow-x-auto border-t-4 border-amber-500">
-                        <h3 class="font-bold text-base md:text-lg mb-1">📊 Member-Wise Loan Recovery Status (Who Took How Much, Paid & Remaining)</h3>
-                        <p class="text-xs text-slate-500 mb-3">Complete tracking of all Approved Loans, installments completed (e.g. 1/12, 2/24), total amount paid, and remaining balance.</p>
-                        <table class="w-full text-left border-collapse text-xs md:text-sm">
-                            <thead>
-                                <tr class="bg-amber-50 border-b text-amber-950">
-                                    <th class="p-2.5">Loan ID</th>
-                                    <th class="p-2.5">Emp ID & Name</th>
-                                    <th class="p-2.5">Office</th>
-                                    <th class="p-2.5">Principal Taken</th>
-                                    <th class="p-2.5">Interest (Whole)</th>
-                                    <th class="p-2.5">Total Payable</th>
-                                    <th class="p-2.5">Monthly EMI</th>
-                                    <th class="p-2.5">Installments (EMIs)</th>
-                                    <th class="p-2.5">Amount Paid</th>
-                                    <th class="p-2.5">Remaining Balance</th>
-                                </tr>
-                            </thead>
-                            <tbody id="activeLoansSummaryBody" class="divide-y"></tbody>
-                        </table>
-                    </div>
-
-                    <!-- All Loan Applications & Approval Pipeline (WITH INTEREST COLUMN) -->
-                    <div class="bg-white p-5 rounded-xl shadow overflow-x-auto">
-                        <h3 class="font-bold text-base md:text-lg mb-3">Loan Approval Pipeline (Accountant ➔ Vice Chairman ➔ Chairman)</h3>
-                        <table class="w-full text-left border-collapse text-xs md:text-sm">
-                            <thead>
-                                <tr class="bg-slate-100 border-b">
-                                    <th class="p-2">Loan ID</th>
-                                    <th class="p-2">Applicant (Emp ID)</th>
-                                    <th class="p-2">Principal (₹)</th>
-                                    <th class="p-2">Duration</th>
-                                    <th class="p-2">Interest (₹)</th>
-                                    <th class="p-2">Total Payable (₹)</th>
-                                    <th class="p-2">Monthly EMI</th>
-                                    <th class="p-2">Purpose</th>
-                                    <th class="p-2">Current Status</th>
-                                    <th class="p-2">Action / Approval</th>
-                                </tr>
-                            </thead>
-                            <tbody id="loanTableBody" class="divide-y"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- TAB 3: EMI & LUMP SUM CALCULATOR -->
-                <div id="tabCalculator" class="tab-content space-y-6">
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-indigo-600">
-                        <h3 class="font-bold text-base md:text-lg mb-1">Lump Sum Deposit & EMI Calculator (Nearest Whole Number)</h3>
-                        <p class="text-xs text-slate-500 mb-4">Formula: <code>Interest = Principal * Rate / 100</code> | <code>Total Payable = Principal + Interest</code> | <code>EMI = Total Payable / Time (in months)</code></p>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                            <div>
-                                <label class="text-xs font-semibold">Loan Principal Amount (₹)</label>
-                                <input type="number" id="calcPrincipal" value="50000" step="1" oninput="runFullCalculator()" class="w-full p-2.5 border rounded-lg mt-1">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold">Lump Sum Deposit Made (₹)</label>
-                                <input type="number" id="calcLumpSum" value="10000" step="1" oninput="runFullCalculator()" class="w-full p-2.5 border rounded-lg mt-1 bg-amber-50">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold">Remaining Time (in Months)</label>
-                                <input type="number" id="calcMonths" value="12" step="1" min="1" oninput="runFullCalculator()" class="w-full p-2.5 border rounded-lg mt-1">
-                            </div>
+                    <!-- Member-Wise Active Loan Recovery Status -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Member-Wise Loan Recovery Status</h3>
+                            <p class="text-xs text-slate-500">Tracking of all approved loans, installments completed, total paid, and remaining balance.</p>
                         </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-amber-50/70 border-b border-amber-200/70 text-amber-950 text-[11px] uppercase tracking-wider">
+                                        <th class="px-3.5 py-3 font-semibold">Loan ID</th>
+                                        <th class="px-3.5 py-3 font-semibold">Emp ID &amp; Name</th>
+                                        <th class="px-3.5 py-3 font-semibold">Office</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Principal</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Interest</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Total Payable</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Monthly EMI</th>
+                                        <th class="px-3.5 py-3 font-semibold text-center">EMIs</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Paid</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Remaining</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activeLoansSummaryBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                            <div class="bg-white p-3 rounded-lg shadow-sm">
-                                <span class="text-xs text-slate-500 block">Net Principal After Lump Sum</span>
-                                <strong id="resNetPrincipal" class="text-lg text-slate-800">₹0</strong>
-                            </div>
-                            <div class="bg-white p-3 rounded-lg shadow-sm">
-                                <span class="text-xs text-slate-500 block">Interest (Nearest Whole No.)</span>
-                                <strong id="resInterest" class="text-lg text-amber-600">₹0</strong>
-                            </div>
-                            <div class="bg-white p-3 rounded-lg shadow-sm">
-                                <span class="text-xs text-slate-500 block">Total Payable Amount</span>
-                                <strong id="resTotalPayable" class="text-lg text-indigo-800">₹0</strong>
-                            </div>
-                            <div class="bg-emerald-600 text-white p-3 rounded-lg shadow-sm">
-                                <span class="text-xs text-emerald-100 block">Monthly EMI (Whole No.)</span>
-                                <strong id="resEMI" class="text-xl font-extrabold">₹0 / mo</strong>
-                            </div>
+                    <!-- Loan Approval Pipeline -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Loan Approval Pipeline</h3>
+                            <p class="text-xs text-slate-500">Accountant ➔ Vice Chairman ➔ Chairman approval workflow.</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-3 py-3 font-semibold">Loan ID</th>
+                                        <th class="px-3 py-3 font-semibold">Applicant</th>
+                                        <th class="px-3 py-3 font-semibold text-right">Principal</th>
+                                        <th class="px-3 py-3 font-semibold">Duration</th>
+                                        <th class="px-3 py-3 font-semibold text-right">Interest</th>
+                                        <th class="px-3 py-3 font-semibold text-right">Total Payable</th>
+                                        <th class="px-3 py-3 font-semibold text-right">Monthly EMI</th>
+                                        <th class="px-3 py-3 font-semibold">Purpose</th>
+                                        <th class="px-3 py-3 font-semibold">Status</th>
+                                        <th class="px-3 py-3 font-semibold">Action / Approval</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loanTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB 4: USER MANAGEMENT, POST ASSIGNMENT & PASSWORD RESET -->
-                <div id="tabUsers" class="tab-content space-y-6">
+                <!-- ==================== TAB 3: LUMP SUM & EMI CALCULATOR ==================== -->
+                <div id="tabCalculator" class="tab-content space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg">Lump Sum Deposit &amp; EMI Calculator</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-5">
+                            All results are rounded to the nearest whole number using the active society formula.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Loan Principal Amount (₹)</label>
+                                <input type="number" id="calcPrincipal" value="50000" step="1" oninput="runFullCalculator()"
+                                    class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Lump Sum Deposit Made (₹)</label>
+                                <input type="number" id="calcLumpSum" value="10000" step="1" oninput="runFullCalculator()"
+                                    class="w-full p-3 border border-amber-200 rounded-xl mt-1 font-mono-num text-sm bg-amber-50/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Remaining Time (in Months)</label>
+                                <input type="number" id="calcMonths" value="12" step="1" min="1" oninput="runFullCalculator()"
+                                    class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 bg-slate-50 rounded-2xl border border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
+                                <span class="text-xs text-slate-500 block font-medium">Net Principal After Lump Sum</span>
+                                <strong id="resNetPrincipal" class="text-lg sm:text-xl font-mono-num text-slate-900 mt-1 block">₹0</strong>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
+                                <span class="text-xs text-slate-500 block font-medium">Interest (Whole No.)</span>
+                                <strong id="resInterest" class="text-lg sm:text-xl font-mono-num text-amber-600 mt-1 block">₹0</strong>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
+                                <span class="text-xs text-slate-500 block font-medium">Total Payable Amount</span>
+                                <strong id="resTotalPayable" class="text-lg sm:text-xl font-mono-num text-indigo-800 mt-1 block">₹0</strong>
+                            </div>
+                            <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-4 rounded-xl shadow-sm">
+                                <span class="text-xs text-emerald-100 block font-medium">Monthly EMI (Whole No.)</span>
+                                <strong id="resEMI" class="text-xl sm:text-2xl font-mono-num font-extrabold mt-1 block">₹0 / mo</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 4: USERS, POSTS & PASSWORD RESET ==================== -->
+                <div id="tabUsers" class="tab-content space-y-5">
 
                     <!-- Master-Only New Member Registration Form -->
-                    <div id="masterRegisterBox" class="hidden bg-white p-5 rounded-xl shadow border-t-4 border-emerald-600">
-                        <h3 class="font-bold text-base md:text-lg mb-1">➕ Register New Member (Master Admin Only)</h3>
-                        <p class="text-xs text-slate-500 mb-4">Only the Master Admin can register new society members.</p>
-                        <form id="registerForm" onsubmit="handleRegister(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div id="masterRegisterBox" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Register New Member (Master Admin Only)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">Only the Master Admin can register new society members.</p>
+                        <form id="registerForm" onsubmit="handleRegister(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">Full Name</label>
-                                <input type="text" id="regName" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Enter Full Name">
+                                <label class="block text-xs font-semibold text-slate-600">Full Name</label>
+                                <input type="text" id="regName" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="Enter Full Name">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">User ID (Employee ID)</label>
-                                <input type="text" id="regUserId" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. EMP205">
+                                <label class="block text-xs font-semibold text-slate-600">User ID (Employee ID)</label>
+                                <input type="text" id="regUserId" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. EMP205">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">Sex Category</label>
-                                <select id="regSex" required class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+                                <label class="block text-xs font-semibold text-slate-600">Sex Category</label>
+                                <select id="regSex" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
                                     <option value="Male">Male</option>
                                     <option value="Female">Female</option>
                                     <option value="Other">Other</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">Office Name</label>
-                                <input type="text" id="regOffice" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. Patna RMS / HRO">
+                                <label class="block text-xs font-semibold text-slate-600">Office Name</label>
+                                <input type="text" id="regOffice" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. Patna RMS / HRO">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">Monthly Deposit (₹)</label>
-                                <input type="number" id="regMonthly" value="1000" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                                <label class="block text-xs font-semibold text-slate-600">Monthly Deposit (₹)</label>
+                                <input type="number" id="regMonthly" value="1000" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-600">Create Password</label>
-                                <input type="password" id="regPassword" required class="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Create strong password">
+                                <label class="block text-xs font-semibold text-slate-600">Create Password</label>
+                                <input type="password" id="regPassword" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="Create strong password">
                             </div>
-                            <div class="md:col-span-3 flex justify-end mt-1">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm transition shadow">✅ Register Member</button>
+                            <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
+                                <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                    <span>Register Member</span>
+                                </button>
                             </div>
                         </form>
                     </div>
 
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-purple-600">
-                        <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
-                            <div>
-                                <h3 class="font-bold text-base md:text-lg">Society Members, Post Assignment & Password Reset</h3>
-                                <p class="text-xs text-slate-500">Master or Chairman can assign posts (Master post & data are visible to Master only). Master can view or reset any forgotten password.</p>
+                    <!-- Members Directory & Post Management -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Society Members, Post Assignment &amp; Password Reset</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Master or Chairman can assign posts (Master post &amp; data are visible to Master only). Master can view or reset any forgotten password.</p>
+
+                            <!-- Search Bar -->
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-4 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                                <div class="relative flex-1">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="userSearchInput" oninput="renderUsersTable()"
+                                        class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none bg-white"
+                                        placeholder="Search member by Employee ID, Name, Office, or Post...">
+                                </div>
+                                <button type="button" onclick="clearUserSearch()" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold transition">
+                                    Clear
+                                </button>
+                                <span id="userSearchCount" class="text-xs font-semibold text-slate-600 px-2 self-center whitespace-nowrap"></span>
                             </div>
                         </div>
 
-                        <!-- Search Member System (Master & Chairman Profile) -->
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
-                            <input type="text" id="userSearchInput" oninput="renderUsersTable()" class="flex-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none bg-white" placeholder="🔍 Search member by Employee ID, Name, Office, or Post...">
-                            <button type="button" onclick="clearUserSearch()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold transition">Clear</button>
-                            <span id="userSearchCount" class="text-xs font-semibold text-slate-600 px-2 self-center whitespace-nowrap"></span>
-                        </div>
-
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
                                 <thead>
-                                    <tr class="bg-slate-100 border-b">
-                                        <th class="p-2.5">User ID (Emp ID)</th>
-                                        <th class="p-2.5">Full Name</th>
-                                        <th class="p-2.5">Sex</th>
-                                        <th class="p-2.5">Office Name</th>
-                                        <th class="p-2.5">Assigned Post</th>
-                                        <th class="p-2.5">Monthly Rate (₹)</th>
-                                        <th class="p-2.5">Password / Reset</th>
-                                        <th class="p-2.5">Actions</th>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-4 py-3 font-semibold">User ID</th>
+                                        <th class="px-4 py-3 font-semibold">Full Name</th>
+                                        <th class="px-4 py-3 font-semibold">Sex</th>
+                                        <th class="px-4 py-3 font-semibold">Office Name</th>
+                                        <th class="px-4 py-3 font-semibold">Assigned Post</th>
+                                        <th class="px-4 py-3 font-semibold">Monthly Rate (₹)</th>
+                                        <th class="px-4 py-3 font-semibold">Password / Reset</th>
+                                        <th class="px-4 py-3 font-semibold">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody id="userTableBody" class="divide-y"></tbody>
+                                <tbody id="userTableBody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB 5: MASTER SETTINGS (Bank Interest, Formula Correction, Rate Change, Firebase Cloud Sync) -->
-                <div id="tabMaster" class="tab-content space-y-6">
-                    
+                <!-- ==================== TAB 5: MASTER SETTINGS & BANK INTEREST ==================== -->
+                <div id="tabMaster" class="tab-content space-y-5">
+
                     <!-- 1. Add Bank Interest to Corpus -->
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-blue-600">
-                        <h3 class="font-bold text-base md:text-lg mb-1">🏦 Add Bank Interest to Society Corpus (Master Authority)</h3>
-                        <p class="text-xs text-slate-500 mb-3">Any interest received from the society's bank account added here will directly increase the Net Available Corpus.</p>
-                        
-                        <form onsubmit="handleAddBankInterest(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Add Bank Interest to Society Corpus (Master Authority)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">Interest received from the society's bank account directly increases the Net Available Corpus.</p>
+
+                        <form onsubmit="handleAddBankInterest(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                             <div>
-                                <label class="text-xs font-semibold">Bank Interest Amount (Whole No. ₹)</label>
-                                <input type="number" step="1" id="bankIntAmount" required class="w-full p-2 border rounded mt-1 text-sm" placeholder="e.g. 5000">
+                                <label class="text-xs font-semibold text-slate-600">Bank Interest Amount (₹)</label>
+                                <input type="number" step="1" id="bankIntAmount" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 5000">
                             </div>
                             <div class="md:col-span-2">
-                                <label class="text-xs font-semibold">Bank Name / Period Remarks</label>
-                                <input type="text" id="bankIntNotes" required class="w-full p-2 border rounded mt-1 text-sm" placeholder="e.g. SBI Savings Q1 Interest">
+                                <label class="text-xs font-semibold text-slate-600">Bank Name / Period Remarks</label>
+                                <input type="text" id="bankIntNotes" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. SBI Savings Q1 Interest">
                             </div>
                             <div>
-                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-sm">➕ Add to Corpus</button>
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm transition">
+                                    + Add to Corpus
+                                </button>
                             </div>
                         </form>
 
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs">
+                        <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
                                 <thead>
-                                    <tr class="bg-slate-100 border-b">
-                                        <th class="p-2">Date</th>
-                                        <th class="p-2">Amount (₹)</th>
-                                        <th class="p-2">Remarks</th>
-                                        <th class="p-2">Action</th>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-4 py-2.5 font-semibold">Date</th>
+                                        <th class="px-4 py-2.5 font-semibold">Amount (₹)</th>
+                                        <th class="px-4 py-2.5 font-semibold">Remarks</th>
+                                        <th class="px-4 py-2.5 font-semibold">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody id="bankInterestTableBody" class="divide-y"></tbody>
+                                <tbody id="bankInterestTableBody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
 
                     <!-- 2. Formula Correction & Interest Rate Control -->
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-purple-700">
-                        <h3 class="font-bold text-base md:text-lg mb-1">🧮 Master Formula & Interest Rate Control</h3>
-                        <p class="text-xs text-slate-500 mb-4">Change the Interest Rate (%) or modify the Interest calculation formula at any time. All results automatically round to the nearest whole number.</p>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Master Formula &amp; Interest Rate Control</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">Modify the Interest Rate (%) or calculation formula at any time. All results round to the nearest whole number.</p>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <label class="text-xs font-semibold block">Interest Rate (%)</label>
-                                <input type="number" step="0.01" id="masterRateInput" class="w-full p-2 border rounded mt-1 text-sm font-bold text-indigo-900">
+                                <label class="text-xs font-semibold text-slate-600 block">Interest Rate (%)</label>
+                                <input type="number" step="0.01" id="masterRateInput" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num font-bold text-indigo-900 bg-slate-50 focus:bg-white outline-none">
                             </div>
                             <div class="md:col-span-2">
-                                <label class="text-xs font-semibold block">Interest Formula Expression (Variables: <code>P</code> = Principal, <code>R</code> = Rate, <code>M</code> = Months)</label>
-                                <input type="text" id="masterFormulaInput" class="w-full p-2 border rounded mt-1 text-sm font-mono bg-slate-50">
+                                <label class="text-xs font-semibold text-slate-600 block">Interest Formula Expression (Variables: <code class="font-mono-num">P</code>, <code class="font-mono-num">R</code>, <code class="font-mono-num">M</code>)</label>
+                                <input type="text" id="masterFormulaInput" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
                                 <div class="flex flex-wrap gap-2 mt-2 text-[11px]">
-                                    <button type="button" onclick="setPresetFormula('P * R / 100')" class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded font-semibold">Default: Interest = P * R / 100</button>
-                                    <button type="button" onclick="setPresetFormula('(P * R * (M/12)) / 100')" class="bg-slate-200 text-slate-800 px-2 py-1 rounded">Yearly SI: (P * R * (M/12)) / 100</button>
+                                    <button type="button" onclick="setPresetFormula('P * R / 100')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg font-semibold transition">
+                                        Default: P * R / 100
+                                    </button>
+                                    <button type="button" onclick="setPresetFormula('(P * R * (M/12)) / 100')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-2.5 py-1 rounded-lg font-medium transition">
+                                        Yearly SI: (P * R * (M/12)) / 100
+                                    </button>
                                 </div>
                             </div>
                         </div>
-                        <button onclick="saveMasterFormulaSettings()" class="mt-4 bg-purple-700 hover:bg-purple-800 text-white font-bold px-5 py-2 rounded-lg text-sm">💾 Update Rate & Formula</button>
+                        <button onclick="saveMasterFormulaSettings()" class="mt-4 bg-indigo-900 hover:bg-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                            Update Rate &amp; Formula
+                        </button>
                     </div>
 
                     <!-- 3. Firebase Live Cloud Sync Configuration -->
-                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-amber-500">
-                        <h3 class="font-bold text-base md:text-lg mb-1">☁️ Firebase Realtime Database Cloud Sync</h3>
-                        <p class="text-xs text-slate-500 mb-3">Paste your Google Firebase Realtime Database URL below so data automatically syncs across all members' phones.</p>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Firebase Realtime Database Cloud Sync</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-3">Paste your Google Firebase Realtime Database URL below so data automatically syncs across all members' devices.</p>
                         <div class="flex flex-col md:flex-row gap-3">
-                            <input type="url" id="firebaseUrlInput" class="flex-1 p-2 border rounded-lg text-sm font-mono" placeholder="https://your-project-default-rtdb.firebaseio.com/">
-                            <button onclick="saveFirebaseConfig()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2 rounded-lg text-sm">🔗 Connect & Sync Cloud</button>
-                            <button onclick="resetAllData()" class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs">⚠️ Factory Reset</button>
+                            <input type="url" id="firebaseUrlInput" class="flex-1 p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="https://your-project-default-rtdb.firebaseio.com/">
+                            <button onclick="saveFirebaseConfig()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                                Connect &amp; Sync Cloud
+                            </button>
+                            <button onclick="resetAllData()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition">
+                                Factory Reset
+                            </button>
                         </div>
                     </div>
-
                 </div>
 
             </div> <!-- End Printable Area -->
-
-        </div>
+        </main>
     </div>
 
-    <!-- PASSWORD CHANGE MODAL -->
-    <div id="passwordModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl">
-            <h3 class="font-bold text-lg mb-3">🔑 Change My Password</h3>
-            <form onsubmit="handleChangeOwnPassword(event)" class="space-y-3">
+    <!-- ==================== EDIT PROFILE & SECURITY MODAL ==================== -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="profileModalAvatar" class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-sm">
+                        U
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">My Profile &amp; Security</h3>
+                        <p id="profileModalSubtitle" class="text-xs text-indigo-300 font-mono-num">EMP101 • Member</p>
+                    </div>
+                </div>
+                <button onclick="closeProfileModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Sub-Tabs -->
+            <div class="px-6 pt-4 border-b border-slate-100 flex gap-2">
+                <button id="profTabBtn-details" onclick="switchProfileSubTab('details')" class="px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 transition">
+                    Personal Details
+                </button>
+                <button id="profTabBtn-security" onclick="switchProfileSubTab('security')" class="px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                    Security &amp; Password
+                </button>
+            </div>
+
+            <!-- Sub-Tab 1: Personal Details Form -->
+            <form id="profileDetailsForm" onsubmit="handleSaveProfile(event)" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- Locked / Verified Fields -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> Employee ID (Locked)
+                        </label>
+                        <input type="text" id="profUserId" disabled class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-mono-num font-bold text-slate-600 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                            <i data-lucide="shield" class="w-3 h-3 text-slate-400"></i> Assigned Post (Admin Managed)
+                        </label>
+                        <input type="text" id="profRole" disabled class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold uppercase text-slate-600 cursor-not-allowed">
+                    </div>
+                </div>
+
+                <!-- Editable Fields -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                        <input type="text" id="profName" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sex / Gender</label>
+                        <select id="profSex" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Office / Branch Name</label>
+                        <input type="text" id="profOffice" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <input type="tel" id="profPhone" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" placeholder="+91 98765 43210">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <input type="email" id="profEmail" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" placeholder="name@example.com">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>Monthly Contribution Rate (₹)</span>
+                            <span id="profMonthlyLockNote" class="text-[11px] text-slate-400 font-normal">Managed by Admin</span>
+                        </label>
+                        <input type="number" step="1" id="profMonthly" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-100 text-slate-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeProfileModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-900 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        Save Profile Changes
+                    </button>
+                </div>
+            </form>
+
+            <!-- Sub-Tab 2: Security & Password Form -->
+            <form id="profileSecurityForm" onsubmit="handleChangeOwnPassword(event)" class="hidden p-6 space-y-4">
                 <div>
-                    <label class="text-xs font-semibold">Current Password</label>
-                    <input type="password" id="currPassInput" required class="w-full p-2 border rounded mt-1 text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+                    <input type="password" id="currPassInput" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
                 </div>
                 <div>
-                    <label class="text-xs font-semibold">New Password</label>
-                    <input type="password" id="newPassInput" required class="w-full p-2 border rounded mt-1 text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                    <input type="password" id="newPassInput" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closePasswordModal()" class="px-4 py-1.5 bg-slate-200 rounded text-sm font-semibold">Cancel</button>
-                    <button type="submit" class="px-4 py-1.5 bg-indigo-900 text-white rounded text-sm font-bold">Update Password</button>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
+                    <input type="password" id="confirmPassInput" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeProfileModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-900 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        Update Password
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- APPLICATION JAVASCRIPT LOGIC -->
+    <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+            <h3 id="confirmModalTitle" class="font-bold text-slate-900 text-base">Confirm Action</h3>
+            <p id="confirmModalMessage" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    Cancel
+                </button>
+                <button id="confirmModalBtn" type="button" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MASTER RESET PASSWORD MODAL ==================== -->
+    <div id="resetPassModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 text-base">Reset Member Password</h3>
+            <p id="resetPassTargetLabel" class="text-xs text-slate-500 mt-1"></p>
+            <form onsubmit="submitMasterResetPassword(event)" class="mt-4 space-y-3">
+                <input type="hidden" id="resetPassTargetUid">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                    <input type="text" id="resetPassNewInput" required value="123456" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeResetPassModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition">
+                        Reset Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT LOGIC ==================== -->
     <script>
         const STORAGE_KEY = 'FUTURE_SECURE_RMS_DB_V3';
         const FIREBASE_URL_KEY = 'FUTURE_SECURE_FIREBASE_URL';
         const ACTIVE_USER_KEY = 'FUTURE_SECURE_RMS_ACTIVE_USER';
-        
-        let DEFAULT_FIREBASE_URL = "https://future--rms-default-rtdb.firebaseio.com/"; 
+
+        let DEFAULT_FIREBASE_URL = "https://future--rms-default-rtdb.firebaseio.com/";
 
         let currentUser = null;
+        let activeTabId = 'tabOverview';
+        let pendingConfirmCallback = null;
 
         const defaultDB = {
             settings: {
@@ -615,11 +1009,11 @@
                 interestFormula: "P * R / 100"
             },
             users: [
-                { userId: 'master', name: 'Master Administrator', sex: 'Male', office: 'Patna RMS HQ', password: 'master123', role: 'master', monthlyContribution: 1000 },
-                { userId: 'chair', name: 'Rajesh Sharma', sex: 'Male', office: 'Patna RMS', password: '123', role: 'chairman', monthlyContribution: 1000 },
-                { userId: 'vchair', name: 'Anita Verma', sex: 'Female', office: 'Patna RMS', password: '123', role: 'vice_chairman', monthlyContribution: 1000 },
-                { userId: 'acc', name: 'Sunil Gupta', sex: 'Male', office: 'Patna RMS', password: '123', role: 'accountant', monthlyContribution: 1000 },
-                { userId: 'EMP101', name: 'Amit Kumar', sex: 'Male', office: 'Patna RMS Sorting', password: '123', role: 'member', monthlyContribution: 1000 }
+                { userId: 'master', name: 'Master Administrator', sex: 'Male', office: 'Patna RMS HQ', password: 'master123', role: 'master', monthlyContribution: 1000, phone: '', email: '' },
+                { userId: 'chair', name: 'Rajesh Sharma', sex: 'Male', office: 'Patna RMS', password: '123', role: 'chairman', monthlyContribution: 1000, phone: '', email: '' },
+                { userId: 'vchair', name: 'Anita Verma', sex: 'Female', office: 'Patna RMS', password: '123', role: 'vice_chairman', monthlyContribution: 1000, phone: '', email: '' },
+                { userId: 'acc', name: 'Sunil Gupta', sex: 'Male', office: 'Patna RMS', password: '123', role: 'accountant', monthlyContribution: 1000, phone: '', email: '' },
+                { userId: 'EMP101', name: 'Amit Kumar', sex: 'Male', office: 'Patna RMS Sorting', password: '123', role: 'member', monthlyContribution: 1000, phone: '', email: '' }
             ],
             transactions: [
                 { id: 'TXN101', date: '2025-01-10', userId: 'EMP101', type: 'Monthly Contribution', loanId: '', installmentLabel: '-', principal: 1000, interest: 0, notes: 'Jan Monthly Deposit' },
@@ -649,7 +1043,89 @@
 
         let db = loadDB();
 
-        // MASTER DATA VISIBILITY HELPERS (Master data visible in Master profile only)
+        // ==================== UI HELPERS: TOASTS & MODALS ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const styles = {
+                success: 'bg-slate-900 text-white border-emerald-500/50',
+                error: 'bg-rose-700 text-white border-rose-400/50',
+                info: 'bg-indigo-900 text-white border-indigo-400/50'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-2 ${styles[type] || styles.success}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3200);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').innerText = title;
+            document.getElementById('confirmModalMessage').innerText = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        document.getElementById('confirmModalBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        function toggleLoginPasswordVisibility() {
+            const input = document.getElementById('loginPassword');
+            const icon = document.getElementById('loginPassEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function getInitials(name) {
+            if (!name) return 'U';
+            const parts = name.trim().split(/\s+/);
+            return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        }
+
+        function formatDateDDMMYYYY(dateStr) {
+            if (!dateStr) return '-';
+            const str = String(dateStr).trim();
+            // Already DD-MM-YYYY
+            if (/^\d{2}-\d{2}-\d{4}$/.test(str)) return str;
+            // ISO YYYY-MM-DD (or YYYY-MM-DDTHH:mm...)
+            const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoMatch) {
+                const dd = isoMatch[3].padStart(2, '0');
+                const mm = isoMatch[2].padStart(2, '0');
+                const yyyy = isoMatch[1];
+                return `${dd}-${mm}-${yyyy}`;
+            }
+            // Fallback for other valid date strings (e.g. Excel imports)
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                const dd = String(parsed.getDate()).padStart(2, '0');
+                const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+                const yyyy = parsed.getFullYear();
+                return `${dd}-${mm}-${yyyy}`;
+            }
+            return str;
+        }
+
+        // ==================== MASTER DATA VISIBILITY HELPERS ====================
         function isMasterUser(userId) {
             if (!userId) return false;
             const u = db.users.find(x => String(x.userId).toLowerCase() === String(userId).toLowerCase());
@@ -671,6 +1147,7 @@
             return db.loans.filter(l => !isMasterUser(l.userId));
         }
 
+        // ==================== STORAGE & FIREBASE CLOUD SYNC ====================
         function getFirebaseEndpoint() {
             let url = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
             if (!url) return null;
@@ -681,6 +1158,7 @@
 
         function normalizeDB(data) {
             const source = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+            const rawUsers = Array.isArray(source.users) ? source.users : JSON.parse(JSON.stringify(defaultDB.users));
             return {
                 ...JSON.parse(JSON.stringify(defaultDB)),
                 ...source,
@@ -688,7 +1166,11 @@
                     ...defaultDB.settings,
                     ...(source.settings && typeof source.settings === 'object' ? source.settings : {})
                 },
-                users: Array.isArray(source.users) ? source.users : JSON.parse(JSON.stringify(defaultDB.users)),
+                users: rawUsers.map(u => ({
+                    phone: '',
+                    email: '',
+                    ...u
+                })),
                 transactions: Array.isArray(source.transactions) ? source.transactions : [],
                 loans: Array.isArray(source.loans) ? source.loans : [],
                 bankInterests: Array.isArray(source.bankInterests) ? source.bankInterests : []
@@ -700,7 +1182,9 @@
             if (saved) {
                 try {
                     return normalizeDB(JSON.parse(saved));
-                } catch (e) { console.error('Saved local database could not be parsed:', e); }
+                } catch (e) {
+                    console.error('Saved local database could not be parsed:', e);
+                }
             }
             return normalizeDB(defaultDB);
         }
@@ -709,7 +1193,10 @@
             const endpoint = getFirebaseEndpoint();
             const badge = document.getElementById('cloudStatusBadge');
             if (!endpoint) {
-                if (badge) { badge.innerText = "Local Mode (Set Firebase in Master)"; badge.className = "text-amber-300 font-semibold"; }
+                if (badge) {
+                    badge.innerText = "Local Mode";
+                    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+                }
                 return;
             }
             try {
@@ -719,14 +1206,24 @@
                 if (cloudData && Array.isArray(cloudData.users)) {
                     db = normalizeDB(cloudData);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-                    if (currentUser) renderAll();
+                    if (currentUser) {
+                        const refreshed = db.users.find(u => u.userId === currentUser.userId);
+                        if (refreshed) currentUser = refreshed;
+                        renderAll();
+                    }
                 } else if (cloudData !== null) {
                     throw new Error('Firebase returned an unexpected database structure');
                 }
-                if (badge) { badge.innerText = "☁️ Cloud Synced Live"; badge.className = "text-emerald-300 font-bold"; }
+                if (badge) {
+                    badge.innerText = "Cloud Synced Live";
+                    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                }
             } catch (err) {
                 console.error('Firebase cloud sync failed:', err);
-                if (badge) { badge.innerText = "⚠️ Cloud Offline (Using Local)"; badge.className = "text-rose-300 font-semibold"; }
+                if (badge) {
+                    badge.innerText = "Cloud Offline (Local)";
+                    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+                }
             }
         }
 
@@ -734,7 +1231,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
             const statusEl = document.getElementById('autoSaveStatus');
             const now = new Date().toLocaleTimeString();
-            if (statusEl) statusEl.innerText = `${msg} at ${now}`;
+            if (statusEl) statusEl.innerText = `${msg} • ${now}`;
 
             const endpoint = getFirebaseEndpoint();
             if (endpoint) {
@@ -746,11 +1243,17 @@
                     });
                     if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
                     const badge = document.getElementById('cloudStatusBadge');
-                    if (badge) { badge.innerText = "☁️ Cloud Synced Live"; badge.className = "text-emerald-300 font-bold"; }
+                    if (badge) {
+                        badge.innerText = "Cloud Synced Live";
+                        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                    }
                 } catch (e) {
                     console.warn('Cloud sync failed; saved locally only:', e);
                     const badge = document.getElementById('cloudStatusBadge');
-                    if (badge) { badge.innerText = "⚠️ Cloud Offline (Using Local)"; badge.className = "text-rose-300 font-semibold"; }
+                    if (badge) {
+                        badge.innerText = "Cloud Offline (Local)";
+                        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+                    }
                 }
             }
             if (currentUser) renderAll();
@@ -758,42 +1261,23 @@
 
         function manualSave() {
             saveDB('Manually Saved');
-            alert('All society records saved!');
+            showToast('All society records saved successfully!', 'success');
         }
-
-        setInterval(syncFromCloud, 8000);
-        window.addEventListener('load', async () => {
-            const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
-            if (document.getElementById('firebaseUrlInput')) {
-                document.getElementById('firebaseUrlInput').value = savedUrl;
-            }
-
-            await syncFromCloud();
-            const savedUserId = localStorage.getItem(ACTIVE_USER_KEY);
-            if (savedUserId) {
-                const savedUser = db.users.find(u => String(u.userId).toLowerCase() === savedUserId.toLowerCase());
-                if (savedUser) {
-                    currentUser = savedUser;
-                    enterDashboard();
-                } else {
-                    localStorage.removeItem(ACTIVE_USER_KEY);
-                }
-            }
-        });
 
         function saveFirebaseConfig() {
             const val = document.getElementById('firebaseUrlInput').value.trim();
             if (!val) {
                 localStorage.removeItem(FIREBASE_URL_KEY);
-                alert('Cloud Sync URL removed. Running in Local Mode.');
+                showToast('Cloud Sync URL removed. Running in Local Mode.', 'info');
                 syncFromCloud();
                 return;
             }
             localStorage.setItem(FIREBASE_URL_KEY, val);
             saveDB('Pushed to Cloud');
-            alert('Firebase Cloud Sync Connected! Data is now syncing across all devices.');
+            showToast('Firebase Cloud Sync connected!', 'success');
         }
 
+        // ==================== LOAN CALCULATION ENGINE ====================
         function calculateLoanMetrics(principal, months) {
             const P = Math.round(Number(principal) || 0);
             const M = Math.max(1, Math.round(Number(months) || 1));
@@ -823,7 +1307,7 @@
             };
         }
 
-        // AUTHENTICATION
+        // ==================== AUTHENTICATION ====================
         function handleLogin(e) {
             e.preventDefault();
             const uid = document.getElementById('loginUserId').value.trim();
@@ -831,19 +1315,20 @@
 
             const user = db.users.find(u => u.userId.toLowerCase() === uid.toLowerCase() && u.password === pass);
             if (!user) {
-                alert('Invalid User ID (Employee ID) or Password!');
+                showToast('Invalid Employee ID or Password.', 'error');
                 return;
             }
             currentUser = user;
             localStorage.setItem(ACTIVE_USER_KEY, user.userId);
+            document.getElementById('loginForm').reset();
             enterDashboard();
+            showToast(`Welcome back, ${user.name}!`, 'success');
         }
 
-        // MASTER-ONLY NEW REGISTRATION
         function handleRegister(e) {
             e.preventDefault();
             if (!currentUser || currentUser.role !== 'master') {
-                alert('Only Master Admin can register new members!');
+                showToast('Only Master Admin can register new members.', 'error');
                 return;
             }
 
@@ -855,7 +1340,7 @@
             const monthly = Math.round(parseFloat(document.getElementById('regMonthly').value) || 1000);
 
             if (db.users.some(u => u.userId.toLowerCase() === uid.toLowerCase())) {
-                alert('This User ID (Employee ID) is already registered!');
+                showToast('This Employee ID is already registered.', 'error');
                 return;
             }
 
@@ -866,11 +1351,13 @@
                 office,
                 password: pass,
                 role: 'member',
-                monthlyContribution: monthly
+                monthlyContribution: monthly,
+                phone: '',
+                email: ''
             };
             db.users.push(newUser);
             saveDB('New Member Registered');
-            alert(`Registration successful for ${name} (${uid})!`);
+            showToast(`Registered ${name} (${uid}) successfully!`, 'success');
             e.target.reset();
             document.getElementById('regMonthly').value = 1000;
         }
@@ -880,50 +1367,204 @@
             localStorage.removeItem(ACTIVE_USER_KEY);
             document.getElementById('authView').classList.remove('hidden');
             document.getElementById('dashboardView').classList.add('hidden');
-            document.getElementById('navUserSection').classList.add('hidden');
             const searchInput = document.getElementById('userSearchInput');
             if (searchInput) searchInput.value = '';
+            const ledgerSearch = document.getElementById('ledgerSearchInput');
+            if (ledgerSearch) ledgerSearch.value = '';
+            const ledgerCat = document.getElementById('ledgerCategoryFilter');
+            if (ledgerCat) ledgerCat.value = '';
+            showToast('Signed out safely.', 'info');
         }
 
-        function openPasswordModal() {
-            document.getElementById('passwordModal').classList.remove('hidden');
+        // ==================== USER PROFILE EDITING & SECURITY MODAL ====================
+        function openProfileModal(defaultSubTab = 'details') {
+            if (!currentUser) return;
+            const fresh = db.users.find(u => u.userId === currentUser.userId) || currentUser;
+            currentUser = fresh;
+
+            const roleLabels = {
+                master: 'Master Admin',
+                chairman: 'Chairman',
+                vice_chairman: 'Vice Chairman',
+                accountant: 'Accountant',
+                member: 'Member'
+            };
+
+            document.getElementById('profileModalAvatar').innerText = getInitials(currentUser.name);
+            document.getElementById('profileModalSubtitle').innerText = `${currentUser.userId} • ${roleLabels[currentUser.role] || currentUser.role}`;
+
+            document.getElementById('profUserId').value = currentUser.userId;
+            document.getElementById('profRole').value = roleLabels[currentUser.role] || currentUser.role;
+            document.getElementById('profName').value = currentUser.name || '';
+            document.getElementById('profSex').value = currentUser.sex || 'Male';
+            document.getElementById('profOffice').value = currentUser.office || '';
+            document.getElementById('profPhone').value = currentUser.phone || '';
+            document.getElementById('profEmail').value = currentUser.email || '';
+
+            const monthlyInput = document.getElementById('profMonthly');
+            const monthlyLockNote = document.getElementById('profMonthlyLockNote');
+            monthlyInput.value = Math.round(currentUser.monthlyContribution || 1000);
+
+            if (currentUser.role === 'master') {
+                monthlyInput.disabled = false;
+                monthlyInput.className = "w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none";
+                monthlyLockNote.innerText = "Editable (Master)";
+            } else {
+                monthlyInput.disabled = true;
+                monthlyInput.className = "w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-100 text-slate-500 cursor-not-allowed outline-none";
+                monthlyLockNote.innerText = "Managed by Admin";
+            }
+
+            switchProfileSubTab(defaultSubTab);
+            document.getElementById('profileModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
         }
-        function closePasswordModal() {
-            document.getElementById('passwordModal').classList.add('hidden');
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+            document.getElementById('profileSecurityForm').reset();
         }
+
+        function switchProfileSubTab(tab) {
+            const detailsForm = document.getElementById('profileDetailsForm');
+            const securityForm = document.getElementById('profileSecurityForm');
+            const btnDetails = document.getElementById('profTabBtn-details');
+            const btnSecurity = document.getElementById('profTabBtn-security');
+
+            if (tab === 'security') {
+                detailsForm.classList.add('hidden');
+                securityForm.classList.remove('hidden');
+                btnSecurity.className = "px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 transition";
+                btnDetails.className = "px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+            } else {
+                securityForm.classList.add('hidden');
+                detailsForm.classList.remove('hidden');
+                btnDetails.className = "px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 transition";
+                btnSecurity.className = "px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+            }
+        }
+
+        function handleSaveProfile(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const newName = document.getElementById('profName').value.trim();
+            const newSex = document.getElementById('profSex').value;
+            const newOffice = document.getElementById('profOffice').value.trim();
+            const newPhone = document.getElementById('profPhone').value.trim();
+            const newEmail = document.getElementById('profEmail').value.trim();
+
+            if (!newName || !newOffice) {
+                showToast('Full Name and Office Name are required.', 'error');
+                return;
+            }
+
+            const u = db.users.find(x => x.userId === currentUser.userId);
+            if (!u) return;
+
+            u.name = newName;
+            u.sex = newSex;
+            u.office = newOffice;
+            u.phone = newPhone;
+            u.email = newEmail;
+
+            if (currentUser.role === 'master') {
+                const newMonthly = Math.round(parseFloat(document.getElementById('profMonthly').value) || 1000);
+                u.monthlyContribution = Math.max(0, newMonthly);
+            }
+
+            // Keep member name & office synchronized on their loan records
+            db.loans.forEach(l => {
+                if (l.userId === u.userId) {
+                    l.userName = u.name;
+                    l.office = u.office;
+                }
+            });
+
+            currentUser = u;
+            updateNavUserHeader();
+            saveDB('Profile Updated');
+            closeProfileModal();
+            showToast('Your profile has been updated!', 'success');
+        }
+
         function handleChangeOwnPassword(e) {
             e.preventDefault();
             const curr = document.getElementById('currPassInput').value.trim();
             const next = document.getElementById('newPassInput').value.trim();
+            const confirmPass = document.getElementById('confirmPassInput').value.trim();
 
             if (currentUser.password !== curr) {
-                alert('Current password is incorrect!');
+                showToast('Current password is incorrect.', 'error');
                 return;
             }
+            if (next.length < 3) {
+                showToast('New password must be at least 3 characters.', 'error');
+                return;
+            }
+            if (next !== confirmPass) {
+                showToast('New password and confirmation do not match.', 'error');
+                return;
+            }
+
             const u = db.users.find(x => x.userId === currentUser.userId);
             if (u) {
                 u.password = next;
                 currentUser.password = next;
-                saveDB('Password Changed');
-                alert('Your password has been updated successfully!');
+                saveDB('Password Updated');
                 e.target.reset();
-                closePasswordModal();
+                closeProfileModal();
+                showToast('Password updated successfully!', 'success');
             }
         }
 
+        // ==================== MASTER PASSWORD RESET MODAL ====================
         function masterResetUserPassword(uid) {
-            if (currentUser.role !== 'master') {
-                alert('Only Master User can reset passwords!');
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can reset member passwords.', 'error');
                 return;
             }
             const u = db.users.find(x => x.userId === uid);
             if (!u) return;
-            const newPass = prompt(`Enter new password for ${u.name} (${u.userId}):`, "123456");
-            if (newPass !== null && newPass.trim() !== "") {
-                u.password = newPass.trim();
+
+            document.getElementById('resetPassTargetUid').value = u.userId;
+            document.getElementById('resetPassTargetLabel').innerText = `Set a new password for ${u.name} (${u.userId})`;
+            document.getElementById('resetPassNewInput').value = '123456';
+            document.getElementById('resetPassModal').classList.remove('hidden');
+        }
+
+        function closeResetPassModal() {
+            document.getElementById('resetPassModal').classList.add('hidden');
+        }
+
+        function submitMasterResetPassword(e) {
+            e.preventDefault();
+            const uid = document.getElementById('resetPassTargetUid').value;
+            const newPass = document.getElementById('resetPassNewInput').value.trim();
+            if (!newPass) return;
+
+            const u = db.users.find(x => x.userId === uid);
+            if (u) {
+                u.password = newPass;
                 saveDB(`Password reset for ${uid}`);
-                alert(`Password for ${u.name} (${uid}) has been reset to: ${u.password}`);
+                closeResetPassModal();
+                showToast(`Password for ${u.name} reset to: ${newPass}`, 'success');
             }
+        }
+
+        // ==================== DASHBOARD ENTRY & TAB SWITCHING ====================
+        function updateNavUserHeader() {
+            if (!currentUser) return;
+            const roleLabels = {
+                master: 'MASTER ADMIN',
+                chairman: 'CHAIRMAN',
+                vice_chairman: 'VICE CHAIRMAN',
+                accountant: 'ACCOUNTANT',
+                member: 'MEMBER'
+            };
+            document.getElementById('navUserAvatar').innerText = getInitials(currentUser.name);
+            document.getElementById('navUserName').innerText = currentUser.name;
+            document.getElementById('navUserMeta').innerText = `${currentUser.userId} • ${roleLabels[currentUser.role] || currentUser.role}`;
         }
 
         function enterDashboard() {
@@ -932,18 +1573,9 @@
 
             document.getElementById('authView').classList.add('hidden');
             document.getElementById('dashboardView').classList.remove('hidden');
-            document.getElementById('navUserSection').classList.remove('hidden');
 
-            const roleLabels = {
-                master: 'MASTER ADMIN',
-                chairman: 'CHAIRMAN',
-                vice_chairman: 'VICE CHAIRMAN',
-                accountant: 'ACCOUNTANT',
-                member: 'MEMBER'
-            };
+            updateNavUserHeader();
 
-            document.getElementById('currentUserBadge').innerText = `${currentUser.name} (${currentUser.userId}) • ${roleLabels[currentUser.role]}`;
-            
             const isAccOrMaster = (currentUser.role === 'accountant' || currentUser.role === 'master');
             document.getElementById('accountantDepositBox').classList.toggle('hidden', !isAccOrMaster);
 
@@ -955,15 +1587,40 @@
             document.getElementById('masterRateInput').value = db.settings?.interestRate ?? 3;
             document.getElementById('masterFormulaInput').value = db.settings?.interestFormula || "P * R / 100";
 
+            switchTab(activeTabId || 'tabOverview');
             renderAll();
             runFullCalculator();
+            if (window.lucide) lucide.createIcons();
         }
 
         function switchTab(tabId) {
+            activeTabId = tabId;
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
+            const target = document.getElementById(tabId);
+            if (target) target.classList.add('active');
+
+            const tabButtonMap = {
+                tabOverview: 'tabBtn-tabOverview',
+                tabLoans: 'tabBtn-tabLoans',
+                tabCalculator: 'tabBtn-tabCalculator',
+                tabUsers: 'btnTabUsers',
+                tabMaster: 'btnTabMaster'
+            };
+
+            Object.entries(tabButtonMap).forEach(([id, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                if (id === tabId) {
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900', 'bg-transparent');
+                    btn.classList.add('bg-indigo-900', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-indigo-900', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900', 'bg-transparent');
+                }
+            });
         }
 
+        // ==================== CALCULATORS ====================
         function previewLoanCalc() {
             const p = parseFloat(document.getElementById('loanAmount').value);
             const m = parseInt(document.getElementById('loanMonths').value);
@@ -975,7 +1632,7 @@
                 document.getElementById('prevPrincipal').innerText = `₹${res.principal.toLocaleString()}`;
                 document.getElementById('prevInterest').innerText = `₹${res.interestTotal.toLocaleString()}`;
                 document.getElementById('prevTotalPayable').innerText = `₹${res.totalPayable.toLocaleString()}`;
-                document.getElementById('prevEMI').innerText = `₹${res.monthlyEMI.toLocaleString()} / mo (for ${m} mos)`;
+                document.getElementById('prevEMI').innerText = `₹${res.monthlyEMI.toLocaleString()} / mo (${m}m)`;
             } else {
                 box.classList.add('hidden');
             }
@@ -995,6 +1652,7 @@
             document.getElementById('resEMI').innerText = `₹${res.monthlyEMI.toLocaleString()} / mo`;
         }
 
+        // ==================== DEPOSITS & TRANSACTIONS ====================
         function onDepositMemberOrTypeChange() {
             const uid = document.getElementById('depUserId').value;
             const type = document.getElementById('depType').value;
@@ -1061,7 +1719,7 @@
             if (type === 'Loan EMI' || type === 'Lump Sum Loan Repayment') {
                 loanId = document.getElementById('depLoanId').value;
                 if (!loanId) {
-                    alert('This member does not have an Approved Loan to pay EMI towards!');
+                    showToast('This member has no approved loan to pay EMI towards.', 'error');
                     return;
                 }
                 const loan = db.loans.find(l => l.id === loanId);
@@ -1089,18 +1747,26 @@
             db.transactions.unshift(newTxn);
             saveDB('Entry Recorded');
             onDepositMemberOrTypeChange();
+            showToast(`${type} recorded for ${userId}.`, 'success');
         }
 
         function deleteTransaction(id) {
             if (currentUser.role !== 'master' && currentUser.role !== 'accountant') {
-                alert('Only Master or Accountant can delete ledger entries.');
+                showToast('Only Master or Accountant can delete ledger entries.', 'error');
                 return;
             }
-            if (!confirm('Delete this transaction entry?')) return;
-            db.transactions = db.transactions.filter(t => t.id !== id);
-            saveDB('Transaction Deleted');
+            openConfirmModal(
+                'Delete Transaction',
+                'Are you sure you want to permanently remove this transaction from the ledger?',
+                () => {
+                    db.transactions = db.transactions.filter(t => t.id !== id);
+                    saveDB('Transaction Deleted');
+                    showToast('Transaction deleted.', 'info');
+                }
+            );
         }
 
+        // ==================== LOANS & APPROVAL WORKFLOW ====================
         function handleLoanApply(e) {
             e.preventDefault();
             const p = Math.round(parseFloat(document.getElementById('loanAmount').value));
@@ -1127,7 +1793,7 @@
             saveDB('Loan Application Submitted');
             e.target.reset();
             document.getElementById('loanPreviewBox').classList.add('hidden');
-            alert(`Loan application ${newLoan.id} submitted! Sent to Accountant.`);
+            showToast(`Loan ${newLoan.id} submitted and sent to Accountant.`, 'success');
         }
 
         function updateLoanStage(loanId, nextStatus, note = '') {
@@ -1135,15 +1801,23 @@
             if (!loan) return;
             loan.status = nextStatus;
             if (note) loan.approvedByNote = note;
-            saveDB(`Loan ${loanId} -> ${nextStatus}`);
+            saveDB(`Loan ${loanId} updated`);
+            showToast(`Loan ${loanId}: ${nextStatus}`, 'success');
         }
 
         function deleteLoan(loanId) {
-            if (!confirm('Delete this loan record?')) return;
-            db.loans = db.loans.filter(l => l.id !== loanId);
-            saveDB('Loan Deleted');
+            openConfirmModal(
+                'Delete Loan Record',
+                `Are you sure you want to delete loan ${loanId}?`,
+                () => {
+                    db.loans = db.loans.filter(l => l.id !== loanId);
+                    saveDB('Loan Deleted');
+                    showToast(`Loan ${loanId} deleted.`, 'info');
+                }
+            );
         }
 
+        // ==================== MASTER SETTINGS & BANK INTEREST ====================
         function handleAddBankInterest(e) {
             e.preventDefault();
             const amount = Math.round(parseFloat(document.getElementById('bankIntAmount').value) || 0);
@@ -1155,14 +1829,21 @@
                 amount,
                 notes
             });
-            saveDB('Bank Interest Added to Corpus');
+            saveDB('Bank Interest Added');
             e.target.reset();
+            showToast(`₹${amount.toLocaleString()} added to Society Corpus.`, 'success');
         }
 
         function deleteBankInterest(id) {
-            if (!confirm('Remove this bank interest entry?')) return;
-            db.bankInterests = db.bankInterests.filter(b => b.id !== id);
-            saveDB('Bank Interest Removed');
+            openConfirmModal(
+                'Remove Bank Interest',
+                'Remove this bank interest entry from the society corpus?',
+                () => {
+                    db.bankInterests = db.bankInterests.filter(b => b.id !== id);
+                    saveDB('Bank Interest Removed');
+                    showToast('Bank interest entry removed.', 'info');
+                }
+            );
         }
 
         function setPresetFormula(expr) {
@@ -1175,21 +1856,23 @@
             if (!db.settings) db.settings = {};
             db.settings.interestRate = rate;
             db.settings.interestFormula = expr;
-            saveDB('Master Formula & Rate Updated');
+            saveDB('Formula & Rate Updated');
             runFullCalculator();
-            alert(`Updated! Rate: ${rate}% | Interest Formula: Interest = ${expr}`);
+            showToast(`Updated Rate: ${rate}% | Formula: ${expr}`, 'success');
         }
 
+        // ==================== USER MANAGEMENT ====================
         function changeUserRole(uid, newRole) {
             const u = db.users.find(x => x.userId === uid);
             if (!u) return;
             if (currentUser.role !== 'master' && (newRole === 'master' || u.role === 'master' || u.userId === 'master')) {
-                alert('Only Master Admin can assign or modify the Master post!');
+                showToast('Only Master Admin can assign or modify the Master post.', 'error');
                 renderUsersTable();
                 return;
             }
             u.role = newRole;
             saveDB(`Role updated for ${uid}`);
+            showToast(`Assigned ${newRole.replace('_', ' ')} to ${u.name}.`, 'success');
         }
 
         function changeUserMonthly(uid, amount) {
@@ -1197,27 +1880,41 @@
             if (u) {
                 u.monthlyContribution = Math.round(parseFloat(amount) || 0);
                 saveDB(`Monthly rate updated for ${uid}`);
+                showToast(`Updated monthly rate for ${u.name}.`, 'success');
             }
         }
 
         function deleteUser(uid) {
             const u = db.users.find(x => x.userId === uid);
             if (uid === 'master' || (u && u.role === 'master' && currentUser.role !== 'master')) {
-                alert('Cannot delete a Master account!');
+                showToast('Cannot delete a Master account.', 'error');
                 return;
             }
-            if (!confirm(`Delete user ${uid}?`)) return;
-            db.users = db.users.filter(u => u.userId !== uid);
-            saveDB(`User ${uid} deleted`);
+            openConfirmModal(
+                'Delete Member',
+                `Are you sure you want to delete member ${uid}? This action cannot be undone.`,
+                () => {
+                    db.users = db.users.filter(user => user.userId !== uid);
+                    saveDB(`User ${uid} deleted`);
+                    showToast(`Member ${uid} deleted.`, 'info');
+                }
+            );
         }
 
         function resetAllData() {
-            if (!confirm('WARNING: Reset all data to factory defaults?')) return;
-            localStorage.removeItem(STORAGE_KEY);
-            db = loadDB();
-            saveDB('Factory Reset');
+            openConfirmModal(
+                'Factory Reset Database',
+                'WARNING: This will erase all local records and reset the society database to factory defaults. Continue?',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    db = loadDB();
+                    saveDB('Factory Reset');
+                    showToast('Database reset to factory defaults.', 'info');
+                }
+            );
         }
 
+        // ==================== REPAYMENT STATS & FILTERS ====================
         function getLoanRepaymentStats(loan) {
             const loanTxns = db.transactions.filter(t => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'));
             const emiCount = loanTxns.filter(t => t.type === 'Loan EMI').length;
@@ -1246,6 +1943,85 @@
                 renderUsersTable();
                 input.focus();
             }
+        }
+
+        function clearLedgerFilters() {
+            const searchInput = document.getElementById('ledgerSearchInput');
+            const categorySelect = document.getElementById('ledgerCategoryFilter');
+            if (searchInput) searchInput.value = '';
+            if (categorySelect) categorySelect.value = '';
+            renderLedgerTable();
+            if (searchInput) searchInput.focus();
+        }
+
+        // ==================== TABLE RENDERERS ====================
+        function renderLedgerTable() {
+            const ledgerBody = document.getElementById('ledgerTableBody');
+            if (!ledgerBody || !currentUser) return;
+
+            const visibleTransactions = getVisibleTransactions();
+            const query = (document.getElementById('ledgerSearchInput')?.value || '').trim().toLowerCase();
+            const selectedCategory = (document.getElementById('ledgerCategoryFilter')?.value || '').trim();
+
+            const filteredTransactions = visibleTransactions.filter(t => {
+                if (selectedCategory && t.type !== selectedCategory) return false;
+                if (!query) return true;
+
+                const u = db.users.find(x => x.userId === t.userId);
+                const uName = u ? u.name : t.userId;
+                const formattedDate = formatDateDDMMYYYY(t.date);
+
+                return (
+                    String(t.userId || '').toLowerCase().includes(query) ||
+                    String(uName || '').toLowerCase().includes(query) ||
+                    String(t.notes || '').toLowerCase().includes(query) ||
+                    String(t.installmentLabel || '').toLowerCase().includes(query) ||
+                    String(t.loanId || '').toLowerCase().includes(query) ||
+                    String(t.type || '').toLowerCase().includes(query) ||
+                    String(formattedDate || '').toLowerCase().includes(query) ||
+                    String(t.date || '').toLowerCase().includes(query)
+                );
+            });
+
+            const countEl = document.getElementById('ledgerFilterCount');
+            if (countEl) {
+                countEl.innerText = `Showing ${filteredTransactions.length} of ${visibleTransactions.length} entries`;
+            }
+
+            if (filteredTransactions.length === 0) {
+                ledgerBody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">No matching transactions found.</td></tr>`;
+                return;
+            }
+
+            const canDel = (currentUser.role === 'master' || currentUser.role === 'accountant');
+
+            ledgerBody.innerHTML = filteredTransactions.map(t => {
+                const u = db.users.find(x => x.userId === t.userId);
+                const uName = u ? u.name : t.userId;
+                const p = Math.round(Number(t.principal) || 0);
+                const i = Math.round(Number(t.interest) || 0);
+                const tot = p + i;
+                const instBadge = (t.installmentLabel && t.installmentLabel !== '-')
+                    ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 font-mono-num font-bold px-2 py-0.5 rounded-full text-[11px]">EMI ${t.installmentLabel}</span>`
+                    : `<span class="text-slate-400">-</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3 font-mono-num text-xs text-slate-600">${formatDateDDMMYYYY(t.date)}</td>
+                        <td class="px-4 py-3 font-mono-num font-semibold text-xs text-slate-800">${t.userId}</td>
+                        <td class="px-4 py-3 font-medium text-slate-900">${uName}</td>
+                        <td class="px-4 py-3"><span class="px-2.5 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-100 rounded-full text-[11px] font-semibold">${t.type}</span></td>
+                        <td class="px-4 py-3">${instBadge}</td>
+                        <td class="px-4 py-3 text-right font-mono-num font-semibold text-emerald-700">₹${p.toLocaleString()}</td>
+                        <td class="px-4 py-3 text-right font-mono-num font-semibold text-amber-600">₹${i.toLocaleString()}</td>
+                        <td class="px-4 py-3 text-right font-mono-num font-bold text-slate-900">₹${tot.toLocaleString()}</td>
+                        <td class="px-4 py-3 text-slate-500 text-xs">${t.notes || '-'}</td>
+                        <td class="px-4 py-3 text-center">
+                            ${canDel ? `<button onclick="deleteTransaction('${t.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold">Delete</button>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderUsersTable() {
@@ -1279,20 +2055,23 @@
             }
 
             if (filteredUsers.length === 0) {
-                userBody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching members found.</td></tr>`;
+                userBody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No matching members found.</td></tr>`;
                 return;
             }
 
             userBody.innerHTML = filteredUsers.map(u => {
                 const isTargetMaster = isMasterUser(u.userId);
                 return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-2.5 font-mono text-xs font-bold">${u.userId}</td>
-                        <td class="p-2.5 font-medium">${u.name}</td>
-                        <td class="p-2.5 text-xs">${u.sex || '-'}</td>
-                        <td class="p-2.5 text-xs">${u.office || '-'}</td>
-                        <td class="p-2.5">
-                            <select onchange="changeUserRole('${u.userId}', this.value)" class="p-1 border rounded text-xs bg-white" ${isTargetMaster && !isMaster ? 'disabled' : ''}>
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3 font-mono-num text-xs font-bold text-slate-800">${u.userId}</td>
+                        <td class="px-4 py-3 font-medium text-slate-900">
+                            <div>${u.name}</div>
+                            ${(u.phone || u.email) ? `<div class="text-[11px] text-slate-400">${[u.phone, u.email].filter(Boolean).join(' • ')}</div>` : ''}
+                        </td>
+                        <td class="px-4 py-3 text-xs text-slate-600">${u.sex || '-'}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600">${u.office || '-'}</td>
+                        <td class="px-4 py-3">
+                            <select onchange="changeUserRole('${u.userId}', this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white font-medium" ${isTargetMaster && !isMaster ? 'disabled' : ''}>
                                 <option value="member" ${u.role === 'member' ? 'selected' : ''}>Member</option>
                                 <option value="accountant" ${u.role === 'accountant' ? 'selected' : ''}>Accountant</option>
                                 <option value="vice_chairman" ${u.role === 'vice_chairman' ? 'selected' : ''}>Vice Chairman</option>
@@ -1300,17 +2079,17 @@
                                 ${(isMaster || isTargetMaster) ? `<option value="master" ${u.role === 'master' ? 'selected' : ''}>Master</option>` : ''}
                             </select>
                         </td>
-                        <td class="p-2.5">
-                            <input type="number" step="1" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${u.userId}', this.value)" class="w-24 p-1 border rounded text-xs">
+                        <td class="px-4 py-3">
+                            <input type="number" step="1" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${u.userId}', this.value)" class="w-24 px-2 py-1 border border-slate-200 rounded-lg text-xs font-mono-num bg-white">
                         </td>
-                        <td class="p-2.5">
+                        <td class="px-4 py-3">
                             ${isMaster ? `
-                                <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded mr-1">${u.password}</span>
-                                <button onclick="masterResetUserPassword('${u.userId}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded text-xs font-bold">Reset Pass</button>
+                                <span class="font-mono-num text-xs bg-slate-100 px-2 py-0.5 rounded-md mr-1.5 text-slate-700">${u.password}</span>
+                                <button onclick="masterResetUserPassword('${u.userId}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Reset</button>
                             ` : '<span class="text-xs text-slate-400">Master Only</span>'}
                         </td>
-                        <td class="p-2.5">
-                            ${(!isTargetMaster || isMaster) ? `<button onclick="deleteUser('${u.userId}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-xs text-slate-400">Protected</span>'}
+                        <td class="px-4 py-3">
+                            ${(!isTargetMaster || isMaster) ? `<button onclick="deleteUser('${u.userId}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold">Delete</button>` : '<span class="text-xs text-slate-400">Protected</span>'}
                         </td>
                     </tr>
                 `;
@@ -1318,13 +2097,14 @@
         }
 
         function renderAll() {
+            if (!currentUser) return;
             const visibleUsers = getVisibleUsers();
             const visibleTransactions = getVisibleTransactions();
             const visibleLoans = getVisibleLoans();
 
             const rate = db.settings?.interestRate ?? 3;
             const expr = db.settings?.interestFormula || "P * R / 100";
-            document.getElementById('activeFormulaBadge').innerText = `Rate: ${rate}% | Interest = ${expr}`;
+            document.getElementById('activeFormulaBadge').innerText = `Rate: ${rate}% | Formula: ${expr}`;
 
             let totalMonthlyDeposit = 0;
             let totalLoanPrincipalRepaid = 0;
@@ -1360,16 +2140,18 @@
             document.getElementById('statLoansRepaid').innerText = `+ ₹${totalLoanPrincipalRepaid.toLocaleString()}`;
             document.getElementById('statAvailableCorpus').innerText = `₹${netAvailableCorpus.toLocaleString()}`;
 
+            // Personal Passbook
             let myMonthlyOnlyTotal = 0;
             db.transactions.filter(t => t.userId === currentUser.userId && t.type === 'Monthly Contribution').forEach(t => {
                 myMonthlyOnlyTotal += Math.round(Number(t.principal) || 0);
             });
 
             document.getElementById('myPostBadge').innerText = currentUser.role.replace('_', ' ');
-            document.getElementById('myEmpOffice').innerText = `${currentUser.userId} (${currentUser.office || 'RMS'})`;
+            document.getElementById('myEmpOffice').innerText = `${currentUser.userId} • ${currentUser.office || 'RMS'}`;
             document.getElementById('myMonthlyRate').innerText = `₹${Math.round(currentUser.monthlyContribution || 1000).toLocaleString()}/mo`;
             document.getElementById('myMonthlyPrincipalTotal').innerText = `₹${myMonthlyOnlyTotal.toLocaleString()}`;
 
+            // Personal Loan Summary
             const myApprovedLoans = db.loans.filter(l => l.userId === currentUser.userId && l.status.includes('Approved'));
             let myTaken = 0, myPayable = 0, myPaid = 0, myRem = 0;
             let latestProgressLabel = 'No Active Loan';
@@ -1389,6 +2171,7 @@
             document.getElementById('myLoanRemaining').innerText = `₹${myRem.toLocaleString()}`;
             document.getElementById('myLoanEmiProgress').innerText = latestProgressLabel;
 
+            // Deposit Member Dropdown
             const depSelect = document.getElementById('depUserId');
             if (depSelect) {
                 const prevVal = depSelect.value;
@@ -1399,7 +2182,7 @@
                 onDepositMemberOrTypeChange();
             }
 
-            // Render All Members Total Deposit Summary (Master hidden for non-masters)
+            // All Members Total Deposit Summary
             const allMembersDepositBody = document.getElementById('allMembersDepositBody');
             if (allMembersDepositBody) {
                 let grandTotalDeposits = 0;
@@ -1416,13 +2199,13 @@
                         .reduce((sum, t) => sum + Math.round(Number(t.principal) || 0), 0);
                     grandTotalDeposits += memberTotal;
                     return `
-                        <tr class="hover:bg-indigo-50/40">
-                            <td class="p-2.5 font-mono text-xs font-bold">${u.userId}</td>
-                            <td class="p-2.5 font-medium">${u.name}</td>
-                            <td class="p-2.5 text-xs">${u.office || '-'}</td>
-                            <td class="p-2.5 text-xs uppercase font-semibold text-indigo-800">${roleNames[u.role] || u.role}</td>
-                            <td class="p-2.5 text-slate-600">₹${Math.round(u.monthlyContribution || 1000).toLocaleString()}/mo</td>
-                            <td class="p-2.5 font-bold text-emerald-700">₹${memberTotal.toLocaleString()}</td>
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-4 py-3 font-mono-num text-xs font-bold text-slate-800">${u.userId}</td>
+                            <td class="px-4 py-3 font-medium text-slate-900">${u.name}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600">${u.office || '-'}</td>
+                            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[11px] font-semibold uppercase">${roleNames[u.role] || u.role}</span></td>
+                            <td class="px-4 py-3 font-mono-num text-slate-600">₹${Math.round(u.monthlyContribution || 1000).toLocaleString()}/mo</td>
+                            <td class="px-4 py-3 text-right font-mono-num font-bold text-emerald-700">₹${memberTotal.toLocaleString()}</td>
                         </tr>
                     `;
                 }).join('');
@@ -1430,135 +2213,118 @@
                 if (grandTotalEl) grandTotalEl.innerText = `₹${grandTotalDeposits.toLocaleString()}`;
             }
 
-            const ledgerBody = document.getElementById('ledgerTableBody');
-            ledgerBody.innerHTML = visibleTransactions.map(t => {
-                const u = db.users.find(x => x.userId === t.userId);
-                const uName = u ? u.name : t.userId;
-                const p = Math.round(Number(t.principal) || 0);
-                const i = Math.round(Number(t.interest) || 0);
-                const tot = p + i;
-                const canDel = (currentUser.role === 'master' || currentUser.role === 'accountant');
-                const instBadge = (t.installmentLabel && t.installmentLabel !== '-') 
-                    ? `<span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded text-xs">EMI ${t.installmentLabel}</span>` 
-                    : `<span class="text-slate-400">-</span>`;
+            // Ledger Table (with search & category filters)
+            renderLedgerTable();
 
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-2.5">${t.date}</td>
-                        <td class="p-2.5 font-mono font-semibold text-xs">${t.userId}</td>
-                        <td class="p-2.5 font-medium">${uName}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-800 rounded text-xs font-semibold">${t.type}</span></td>
-                        <td class="p-2.5">${instBadge}</td>
-                        <td class="p-2.5 font-semibold text-emerald-700">₹${p.toLocaleString()}</td>
-                        <td class="p-2.5 font-semibold text-amber-600">₹${i.toLocaleString()}</td>
-                        <td class="p-2.5 font-bold">₹${tot.toLocaleString()}</td>
-                        <td class="p-2.5 text-slate-500 text-xs">${t.notes || '-'}</td>
-                        <td class="p-2.5">
-                            ${canDel ? `<button onclick="deleteTransaction('${t.id}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>` : '-'}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
+            // Active Loans Summary
             const activeLoansBody = document.getElementById('activeLoansSummaryBody');
             const approvedLoans = visibleLoans.filter(l => l.status.includes('Approved'));
             if (approvedLoans.length === 0) {
-                activeLoansBody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-400">No approved loans disbursed yet.</td></tr>`;
+                activeLoansBody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">No approved loans disbursed yet.</td></tr>`;
             } else {
                 activeLoansBody.innerHTML = approvedLoans.map(l => {
                     const st = getLoanRepaymentStats(l);
                     const u = db.users.find(x => x.userId === l.userId);
                     return `
-                        <tr class="hover:bg-amber-50/40">
-                            <td class="p-2.5 font-mono text-xs font-bold">${l.id}</td>
-                            <td class="p-2.5 font-semibold">${l.userName} <span class="text-xs font-mono text-slate-500">(${l.userId})</span></td>
-                            <td class="p-2.5 text-xs">${u?.office || l.office || '-'}</td>
-                            <td class="p-2.5 font-bold">₹${Math.round(l.principal).toLocaleString()}</td>
-                            <td class="p-2.5 text-amber-700">₹${Math.round(l.interestTotal || 0).toLocaleString()}</td>
-                            <td class="p-2.5 font-bold text-indigo-900">₹${Math.round(l.totalPayable).toLocaleString()}</td>
-                            <td class="p-2.5 font-semibold text-emerald-700">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
-                            <td class="p-2.5"><span class="bg-indigo-100 text-indigo-900 font-bold px-2.5 py-1 rounded text-xs">${st.installmentStatus}</span></td>
-                            <td class="p-2.5 font-bold text-emerald-700">₹${st.totalPaid.toLocaleString()}</td>
-                            <td class="p-2.5 font-extrabold text-rose-700">₹${st.remainingBalance.toLocaleString()}</td>
+                        <tr class="hover:bg-amber-50/30 transition">
+                            <td class="px-3.5 py-3 font-mono-num text-xs font-bold text-slate-800">${l.id}</td>
+                            <td class="px-3.5 py-3 font-semibold text-slate-900">${l.userName} <span class="text-xs font-mono-num text-slate-500">(${l.userId})</span></td>
+                            <td class="px-3.5 py-3 text-xs text-slate-600">${u?.office || l.office || '-'}</td>
+                            <td class="px-3.5 py-3 text-right font-mono-num font-bold">₹${Math.round(l.principal).toLocaleString()}</td>
+                            <td class="px-3.5 py-3 text-right font-mono-num text-amber-700">₹${Math.round(l.interestTotal || 0).toLocaleString()}</td>
+                            <td class="px-3.5 py-3 text-right font-mono-num font-bold text-indigo-900">₹${Math.round(l.totalPayable).toLocaleString()}</td>
+                            <td class="px-3.5 py-3 text-right font-mono-num font-semibold text-emerald-700">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
+                            <td class="px-3.5 py-3 text-center"><span class="bg-indigo-50 text-indigo-900 border border-indigo-200 font-mono-num font-bold px-2.5 py-0.5 rounded-full text-xs">${st.installmentStatus}</span></td>
+                            <td class="px-3.5 py-3 text-right font-mono-num font-bold text-emerald-700">₹${st.totalPaid.toLocaleString()}</td>
+                            <td class="px-3.5 py-3 text-right font-mono-num font-extrabold text-rose-700">₹${st.remainingBalance.toLocaleString()}</td>
                         </tr>
                     `;
                 }).join('');
             }
 
+            // Loan Approval Pipeline
             const loanBody = document.getElementById('loanTableBody');
-            loanBody.innerHTML = visibleLoans.map(l => {
-                let badgeColor = 'bg-amber-100 text-amber-800';
-                if (l.status.includes('Approved')) badgeColor = 'bg-emerald-100 text-emerald-800';
-                if (l.status.includes('Rejected')) badgeColor = 'bg-rose-100 text-rose-800';
+            if (visibleLoans.length === 0) {
+                loanBody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">No loan applications found.</td></tr>`;
+            } else {
+                loanBody.innerHTML = visibleLoans.map(l => {
+                    let badgeColor = 'bg-amber-50 text-amber-800 border border-amber-200';
+                    if (l.status.includes('Approved')) badgeColor = 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    if (l.status.includes('Rejected')) badgeColor = 'bg-rose-50 text-rose-800 border border-rose-200';
 
-                let actions = '';
-                const role = currentUser.role;
+                    let actions = '';
+                    const role = currentUser.role;
 
-                if (l.status === 'Pending Accountant' && (role === 'accountant' || role === 'master')) {
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Pending Vice Chairman')" class="bg-blue-600 text-white px-2.5 py-1 rounded text-xs font-semibold mr-1">Forward to VC</button>`;
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by Accountant')" class="bg-rose-500 text-white px-2 py-1 rounded text-xs">Reject</button>`;
-                }
-                else if (l.status === 'Pending Vice Chairman' && (role === 'vice_chairman' || role === 'master')) {
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Pending Chairman')" class="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs font-semibold mr-1">Forward to Chairman</button>`;
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Approved (VC in Chairman Absence)', 'Approved by VC in absence of Chairman')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-semibold mr-1">Approve (Chairman Absent)</button>`;
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by VC')" class="bg-rose-500 text-white px-2 py-1 rounded text-xs">Reject</button>`;
-                }
-                else if (l.status === 'Pending Chairman' && (role === 'chairman' || role === 'master')) {
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Approved by Chairman', 'Final Approved by Chairman')" class="bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-semibold mr-1">Final Approve</button>`;
-                    actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by Chairman')" class="bg-rose-500 text-white px-2 py-1 rounded text-xs">Reject</button>`;
-                }
+                    if (l.status === 'Pending Accountant' && (role === 'accountant' || role === 'master')) {
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Pending Vice Chairman')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold mr-1 mb-1">Forward to VC</button>`;
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by Accountant')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] mb-1">Reject</button>`;
+                    } else if (l.status === 'Pending Vice Chairman' && (role === 'vice_chairman' || role === 'master')) {
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Pending Chairman')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold mr-1 mb-1">Forward to Chairman</button>`;
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Approved (VC in Chairman Absence)', 'Approved by VC in absence of Chairman')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold mr-1 mb-1">Approve (Chairman Absent)</button>`;
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by VC')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] mb-1">Reject</button>`;
+                    } else if (l.status === 'Pending Chairman' && (role === 'chairman' || role === 'master')) {
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Approved by Chairman', 'Final Approved by Chairman')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold mr-1 mb-1">Final Approve</button>`;
+                        actions += `<button onclick="updateLoanStage('${l.id}', 'Rejected by Chairman')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] mb-1">Reject</button>`;
+                    }
 
-                if (role === 'master') {
-                    actions += `<div class="mt-1 space-x-2">
-                        <button onclick="updateLoanStage('${l.id}', 'Approved (Master Override)', 'Master Direct Approval')" class="text-xs text-emerald-700 font-semibold underline">Master Approve</button>
-                        <button onclick="deleteLoan('${l.id}')" class="text-xs text-rose-600 font-semibold underline">Delete</button>
-                    </div>`;
-                }
+                    if (role === 'master') {
+                        actions += `<div class="mt-1 space-x-2">
+                            <button onclick="updateLoanStage('${l.id}', 'Approved (Master Override)', 'Master Direct Approval')" class="text-[11px] text-emerald-700 font-semibold hover:underline">Master Approve</button>
+                            <button onclick="deleteLoan('${l.id}')" class="text-[11px] text-rose-600 font-semibold hover:underline">Delete</button>
+                        </div>`;
+                    }
 
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-2 font-mono text-xs">${l.id}</td>
-                        <td class="p-2 font-medium">${l.userName} <span class="text-xs text-slate-500">(${l.userId})</span></td>
-                        <td class="p-2 font-bold">₹${Math.round(l.principal).toLocaleString()}</td>
-                        <td class="p-2">${l.months} mos</td>
-                        <td class="p-2 text-amber-700 font-bold">₹${Math.round(l.interestTotal ?? ((l.totalPayable || 0) - (l.principal || 0))).toLocaleString()}</td>
-                        <td class="p-2 text-indigo-800 font-bold">₹${Math.round(l.totalPayable).toLocaleString()}</td>
-                        <td class="p-2 text-emerald-700 font-bold">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
-                        <td class="p-2 text-xs">${l.purpose}</td>
-                        <td class="p-2">
-                            <span class="px-2 py-0.5 rounded text-xs font-bold ${badgeColor}">${l.status}</span>
-                            ${l.approvedByNote ? `<p class="text-[10px] text-slate-500 mt-0.5">${l.approvedByNote}</p>` : ''}
-                        </td>
-                        <td class="p-2">${actions || '<span class="text-xs text-slate-400">No pending action</span>'}</td>
-                    </tr>
-                `;
-            }).join('');
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-3 py-3 font-mono-num text-xs font-bold text-slate-700">${l.id}</td>
+                            <td class="px-3 py-3 font-medium text-slate-900">${l.userName} <span class="text-xs font-mono-num text-slate-500">(${l.userId})</span></td>
+                            <td class="px-3 py-3 text-right font-mono-num font-bold">₹${Math.round(l.principal).toLocaleString()}</td>
+                            <td class="px-3 py-3 text-xs">${l.months} mos</td>
+                            <td class="px-3 py-3 text-right font-mono-num text-amber-700 font-bold">₹${Math.round(l.interestTotal ?? ((l.totalPayable || 0) - (l.principal || 0))).toLocaleString()}</td>
+                            <td class="px-3 py-3 text-right font-mono-num text-indigo-800 font-bold">₹${Math.round(l.totalPayable).toLocaleString()}</td>
+                            <td class="px-3 py-3 text-right font-mono-num text-emerald-700 font-bold">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
+                            <td class="px-3 py-3 text-xs text-slate-600">${l.purpose}</td>
+                            <td class="px-3 py-3">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${l.status}</span>
+                                ${l.approvedByNote ? `<p class="text-[10px] text-slate-500 mt-0.5">${l.approvedByNote}</p>` : ''}
+                            </td>
+                            <td class="px-3 py-3">${actions || '<span class="text-xs text-slate-400">No pending action</span>'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
             renderUsersTable();
 
             const bankBody = document.getElementById('bankInterestTableBody');
             if (bankBody) {
-                bankBody.innerHTML = (db.bankInterests || []).map(b => `
-                    <tr>
-                        <td class="p-2">${b.date}</td>
-                        <td class="p-2 font-bold text-blue-700">₹${Math.round(b.amount).toLocaleString()}</td>
-                        <td class="p-2">${b.notes}</td>
-                        <td class="p-2"><button onclick="deleteBankInterest('${b.id}')" class="text-rose-600 font-bold hover:underline">Delete</button></td>
-                    </tr>
-                `).join('');
+                if (!db.bankInterests || db.bankInterests.length === 0) {
+                    bankBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">No bank interest entries recorded yet.</td></tr>`;
+                } else {
+                    bankBody.innerHTML = db.bankInterests.map(b => `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="px-4 py-2.5 font-mono-num text-xs text-slate-600">${formatDateDDMMYYYY(b.date)}</td>
+                            <td class="px-4 py-2.5 font-mono-num font-bold text-blue-700">₹${Math.round(b.amount).toLocaleString()}</td>
+                            <td class="px-4 py-2.5 text-slate-700">${b.notes}</td>
+                            <td class="px-4 py-2.5"><button onclick="deleteBankInterest('${b.id}')" class="text-rose-600 font-bold hover:underline text-xs">Delete</button></td>
+                        </tr>
+                    `).join('');
+                }
             }
         }
 
+        // ==================== EXPORT & IMPORT ====================
         function exportPDF() {
             const element = document.getElementById('printableArea');
             const opt = {
                 margin: 0.25,
-                filename: `Future_Secure_RMS_Society_${new Date().toISOString().slice(0,10)}.pdf`,
+                filename: `Future_Secure_RMS_Society_${new Date().toISOString().slice(0, 10)}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2 },
                 jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
             };
             html2pdf().set(opt).from(element).save();
+            showToast('Generating PDF report...', 'info');
         }
 
         function exportExcel() {
@@ -1579,7 +2345,8 @@
             XLSX.utils.book_append_sheet(wb, wsUsers, "Users");
             XLSX.utils.book_append_sheet(wb, wsBank, "BankInterest");
 
-            XLSX.writeFile(wb, `Future_Secure_RMS_Data_${new Date().toISOString().slice(0,10)}.xlsx`);
+            XLSX.writeFile(wb, `Future_Secure_RMS_Data_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Excel workbook exported!', 'success');
         }
 
         function importExcel(event) {
@@ -1588,19 +2355,49 @@
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
 
-                if (workbook.Sheets["Users"]) db.users = XLSX.utils.sheet_to_json(workbook.Sheets["Users"]);
-                if (workbook.Sheets["Transactions"]) db.transactions = XLSX.utils.sheet_to_json(workbook.Sheets["Transactions"]);
-                if (workbook.Sheets["Loans"]) db.loans = XLSX.utils.sheet_to_json(workbook.Sheets["Loans"]);
-                if (workbook.Sheets["BankInterest"]) db.bankInterests = XLSX.utils.sheet_to_json(workbook.Sheets["BankInterest"]);
+                    if (workbook.Sheets["Users"]) db.users = XLSX.utils.sheet_to_json(workbook.Sheets["Users"]);
+                    if (workbook.Sheets["Transactions"]) db.transactions = XLSX.utils.sheet_to_json(workbook.Sheets["Transactions"]);
+                    if (workbook.Sheets["Loans"]) db.loans = XLSX.utils.sheet_to_json(workbook.Sheets["Loans"]);
+                    if (workbook.Sheets["BankInterest"]) db.bankInterests = XLSX.utils.sheet_to_json(workbook.Sheets["BankInterest"]);
 
-                saveDB('Excel Imported');
-                alert('Excel file imported and synced across the app!');
+                    db = normalizeDB(db);
+                    saveDB('Excel Imported');
+                    showToast('Excel file imported and synced!', 'success');
+                } catch (err) {
+                    console.error('Excel import error:', err);
+                    showToast('Failed to read Excel file. Check format.', 'error');
+                }
+                event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
         }
+
+        // ==================== INITIALIZATION ====================
+        setInterval(syncFromCloud, 8000);
+        window.addEventListener('load', async () => {
+            if (window.lucide) lucide.createIcons();
+
+            const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
+            const fbInput = document.getElementById('firebaseUrlInput');
+            if (fbInput) fbInput.value = savedUrl;
+
+            await syncFromCloud();
+
+            const savedUserId = localStorage.getItem(ACTIVE_USER_KEY);
+            if (savedUserId) {
+                const savedUser = db.users.find(u => String(u.userId).toLowerCase() === savedUserId.toLowerCase());
+                if (savedUser) {
+                    currentUser = savedUser;
+                    enterDashboard();
+                } else {
+                    localStorage.removeItem(ACTIVE_USER_KEY);
+                }
+            }
+        });
     </script>
 </body>
 </html>
