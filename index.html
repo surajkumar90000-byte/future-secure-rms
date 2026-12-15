@@ -367,7 +367,7 @@
                             </div>
                             <div>
                                 <label class="text-xs font-semibold text-slate-600">Principal Amount (₹)</label>
-                                <input type="number" step="1" id="depPrincipal" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="Whole No.">
+                                <input type="number" step="1" id="depPrincipal" required oninput="previewLumpSumAdjustment()" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="Whole No.">
                             </div>
                             <div>
                                 <label class="text-xs font-semibold text-slate-600">Interest (Whole No. ₹)</label>
@@ -377,6 +377,7 @@
                                 <label class="text-xs font-semibold text-slate-600">Installment / Remarks</label>
                                 <input type="text" id="depNotes" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. EMI 1/12">
                             </div>
+                            <div id="lumpSumPreviewBanner" class="hidden sm:col-span-2 lg:col-span-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-950"></div>
                             <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
                                 <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
                                     <i data-lucide="check-circle-2" class="w-4 h-4"></i>
@@ -658,44 +659,57 @@
                 <!-- ==================== TAB 4: LUMP SUM & EMI CALCULATOR ==================== -->
                 <div id="tabCalculator" class="tab-content space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
-                        <h3 class="font-bold text-slate-900 text-base sm:text-lg">Lump Sum Deposit &amp; EMI Calculator</h3>
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg">Lump Sum Deposit &amp; Interest Adjustment Calculator</h3>
                         <p class="text-xs text-slate-500 mt-1 mb-5">
-                            All results are rounded to the nearest whole number using the active society formula.
+                            After a lump sum prepayment, interest is recalculated on the <b>remaining principal</b> using the active society formula, and the monthly EMI is adjusted over the remaining months.
                         </p>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                             <div>
-                                <label class="text-xs font-semibold text-slate-600">Loan Principal Amount (₹)</label>
-                                <input type="number" id="calcPrincipal" value="50000" step="1" oninput="runFullCalculator()"
+                                <label class="text-xs font-semibold text-slate-600">Sanctioned Loan Principal (₹)</label>
+                                <input type="number" id="calcPrincipal" value="100000" step="1" oninput="runFullCalculator()"
+                                    class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Total Tenure (Months)</label>
+                                <input type="number" id="calcMonths" value="12" step="1" min="1" oninput="runFullCalculator()"
+                                    class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">EMIs Already Paid</label>
+                                <input type="number" id="calcEmisPaid" value="0" step="1" min="0" oninput="runFullCalculator()"
                                     class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
                             </div>
                             <div>
                                 <label class="text-xs font-semibold text-slate-600">Lump Sum Deposit Made (₹)</label>
-                                <input type="number" id="calcLumpSum" value="10000" step="1" oninput="runFullCalculator()"
+                                <input type="number" id="calcLumpSum" value="30000" step="1" min="0" oninput="runFullCalculator()"
                                     class="w-full p-3 border border-amber-200 rounded-xl mt-1 font-mono-num text-sm bg-amber-50/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600">Remaining Time (in Months)</label>
-                                <input type="number" id="calcMonths" value="12" step="1" min="1" oninput="runFullCalculator()"
-                                    class="w-full p-3 border border-slate-200 rounded-xl mt-1 font-mono-num text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
                             </div>
                         </div>
 
-                        <div class="p-4 sm:p-5 bg-slate-50 rounded-2xl border border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-4 sm:p-5 bg-slate-50 rounded-2xl border border-slate-200/80 grid grid-cols-2 lg:grid-cols-3 gap-4">
                             <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
-                                <span class="text-xs text-slate-500 block font-medium">Net Principal After Lump Sum</span>
+                                <span class="text-xs text-slate-500 block font-medium">Remaining Principal (Post Lump Sum)</span>
                                 <strong id="resNetPrincipal" class="text-lg sm:text-xl font-mono-num text-slate-900 mt-1 block">₹0</strong>
                             </div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
-                                <span class="text-xs text-slate-500 block font-medium">Interest (Whole No.)</span>
+                                <span class="text-xs text-slate-500 block font-medium">Adjusted Remaining Interest</span>
                                 <strong id="resInterest" class="text-lg sm:text-xl font-mono-num text-amber-600 mt-1 block">₹0</strong>
                             </div>
+                            <div class="bg-emerald-50/80 p-4 rounded-xl border border-emerald-200/80 shadow-sm">
+                                <span class="text-xs text-emerald-800 block font-semibold">Interest Saved</span>
+                                <strong id="resInterestSaved" class="text-lg sm:text-xl font-mono-num text-emerald-700 mt-1 block">₹0</strong>
+                            </div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
-                                <span class="text-xs text-slate-500 block font-medium">Total Payable Amount</span>
+                                <span class="text-xs text-slate-500 block font-medium">Remaining Payable Amount</span>
                                 <strong id="resTotalPayable" class="text-lg sm:text-xl font-mono-num text-purple-800 mt-1 block">₹0</strong>
                             </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
+                                <span class="text-xs text-slate-500 block font-medium">Remaining Tenure</span>
+                                <strong id="resRemMonths" class="text-lg sm:text-xl font-mono-num text-slate-800 mt-1 block">0 mos</strong>
+                            </div>
                             <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-4 rounded-xl shadow-sm">
-                                <span class="text-xs text-emerald-100 block font-medium">Monthly EMI (Whole No.)</span>
+                                <span class="text-xs text-emerald-100 block font-medium">Revised Monthly EMI (Whole No.)</span>
                                 <strong id="resEMI" class="text-xl sm:text-2xl font-mono-num font-extrabold mt-1 block">₹0 / mo</strong>
                             </div>
                         </div>
@@ -1961,20 +1975,191 @@
         }
 
         function runFullCalculator() {
-            const p = parseFloat(document.getElementById('calcPrincipal')?.value) || 0;
-            const lump = parseFloat(document.getElementById('calcLumpSum')?.value) || 0;
-            const m = parseInt(document.getElementById('calcMonths')?.value, 10) || 1;
+            const p = Math.max(0, Math.round(parseFloat(document.getElementById('calcPrincipal')?.value) || 0));
+            const totalMonths = Math.max(1, parseInt(document.getElementById('calcMonths')?.value, 10) || 1);
+            const emisPaid = Math.min(totalMonths - 1, Math.max(0, parseInt(document.getElementById('calcEmisPaid')?.value, 10) || 0));
+            const lump = Math.max(0, Math.round(parseFloat(document.getElementById('calcLumpSum')?.value) || 0));
 
-            const netP = Math.max(0, Math.round(p - lump));
-            const res = calculateLoanMetrics(netP, m);
+            const origMetrics = calculateLoanMetrics(p, totalMonths);
+            const principalPaidInEmis = (p / totalMonths) * emisPaid;
+            const interestPaidInEmis = Math.round((origMetrics.interestTotal / totalMonths) * emisPaid);
 
-            setText('resNetPrincipal', `₹${netP.toLocaleString()}`);
-            setText('resInterest', `₹${res.interestTotal.toLocaleString()}`);
-            setText('resTotalPayable', `₹${res.totalPayable.toLocaleString()}`);
-            setText('resEMI', `₹${res.monthlyEMI.toLocaleString()} / mo`);
+            const remPrincipal = Math.max(0, Math.round(p - principalPaidInEmis - lump));
+            const remMonths = Math.max(1, totalMonths - emisPaid);
+
+            let adjustedRemInterest = 0;
+            let remPayable = 0;
+            let revisedEMI = 0;
+
+            if (remPrincipal > 0) {
+                const adjMetrics = calculateLoanMetrics(remPrincipal, remMonths);
+                adjustedRemInterest = adjMetrics.interestTotal;
+                remPayable = Math.round(remPrincipal + adjustedRemInterest);
+                revisedEMI = Math.round(remPayable / remMonths);
+            }
+
+            const totalAdjustedInterest = interestPaidInEmis + adjustedRemInterest;
+            const interestSaved = Math.max(0, Math.round(origMetrics.interestTotal - totalAdjustedInterest));
+
+            setText('resNetPrincipal', `₹${remPrincipal.toLocaleString()}`);
+            setText('resInterest', `₹${adjustedRemInterest.toLocaleString()}`);
+            setText('resInterestSaved', `₹${interestSaved.toLocaleString()}`);
+            setText('resTotalPayable', `₹${remPayable.toLocaleString()}`);
+            setText('resRemMonths', remPrincipal > 0 ? `${remMonths} mos` : 'Settled (0 mos)');
+            setText('resEMI', remPrincipal > 0 ? `₹${revisedEMI.toLocaleString()} / mo` : '₹0 / mo');
         }
 
         // ==================== DEPOSITS & LEDGER ====================
+        function computeLoanLumpSumAdjustment(loan) {
+            const orig = calculateLoanMetrics(loan.principal, loan.months);
+            const loanTxns = db.transactions
+                .map((t, idx) => ({ t, idx }))
+                .filter(({ t }) => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'))
+                .sort((a, b) => {
+                    const cmp = String(a.t.date || '').localeCompare(String(b.t.date || ''));
+                    if (cmp !== 0) return cmp;
+                    // Earlier entries in unshift-ordered array have higher idx
+                    return b.idx - a.idx;
+                })
+                .map(x => x.t);
+
+            let emiCount = 0;
+            let paidPrincipal = 0;
+            let paidInterest = 0;
+            let lumpSumTotal = 0;
+            let hasLumpSum = false;
+
+            let adjustedInterestTotal = Math.round(Number(loan.interestTotal ?? orig.interestTotal));
+            let adjustedTotalPayable = Math.round(Number(loan.totalPayable ?? orig.totalPayable));
+            let revisedEMI = Math.round(Number(loan.monthlyEMI ?? orig.monthlyEMI));
+            let lastRemPrincipal = Math.round(Number(loan.principal) || 0);
+            let lastRemInterest = adjustedInterestTotal;
+            let lastRemMonths = Math.max(1, Math.round(Number(loan.months) || 1));
+
+            loanTxns.forEach(t => {
+                const p = Math.round(Number(t.principal) || 0);
+                const i = Math.round(Number(t.interest) || 0);
+                paidPrincipal += p;
+                paidInterest += i;
+
+                if (t.type === 'Loan EMI') {
+                    emiCount += 1;
+                } else if (t.type === 'Lump Sum Loan Repayment') {
+                    hasLumpSum = true;
+                    lumpSumTotal += p;
+
+                    const remPrincipalAtLump = Math.max(0, Math.round(loan.principal - paidPrincipal));
+                    const remMonthsAtLump = Math.max(1, Math.round(loan.months - emiCount));
+                    lastRemPrincipal = remPrincipalAtLump;
+                    lastRemMonths = remMonthsAtLump;
+
+                    if (remPrincipalAtLump <= 0) {
+                        lastRemInterest = 0;
+                        adjustedInterestTotal = paidInterest;
+                        adjustedTotalPayable = Math.round(loan.principal + adjustedInterestTotal);
+                        revisedEMI = 0;
+                    } else {
+                        const adj = calculateLoanMetrics(remPrincipalAtLump, remMonthsAtLump);
+                        lastRemInterest = adj.interestTotal;
+                        adjustedInterestTotal = Math.round(paidInterest + lastRemInterest);
+                        adjustedTotalPayable = Math.round(loan.principal + adjustedInterestTotal);
+                        revisedEMI = Math.round((remPrincipalAtLump + lastRemInterest) / remMonthsAtLump);
+                    }
+                }
+            });
+
+            const remainingPrincipalNow = Math.max(0, Math.round(loan.principal - paidPrincipal));
+            const remainingMonthsNow = Math.max(0, Math.round(loan.months - emiCount));
+            const interestSaved = hasLumpSum ? Math.max(0, Math.round(orig.interestTotal - adjustedInterestTotal)) : 0;
+
+            return {
+                hasLumpSum,
+                emiCount,
+                paidPrincipal,
+                paidInterest,
+                lumpSumTotal,
+                remainingPrincipal: remainingPrincipalNow,
+                remainingMonths: remainingMonthsNow,
+                lastRemPrincipal,
+                lastRemInterest,
+                lastRemMonths,
+                adjustedInterestTotal,
+                adjustedTotalPayable,
+                revisedEMI,
+                interestSaved,
+                originalInterestTotal: orig.interestTotal
+            };
+        }
+
+        function adjustLoanAfterLumpSum(loanId) {
+            if (!loanId) return null;
+            const loan = db.loans.find(l => l.id === loanId);
+            if (!loan) return null;
+
+            const adj = computeLoanLumpSumAdjustment(loan);
+
+            if (!adj.hasLumpSum) {
+                const orig = calculateLoanMetrics(loan.principal, loan.months);
+                loan.interestTotal = orig.interestTotal;
+                loan.totalPayable = orig.totalPayable;
+                loan.monthlyEMI = orig.monthlyEMI;
+                if (loan.approvedByNote && loan.approvedByNote.includes('Lump Sum')) {
+                    loan.approvedByNote = '';
+                }
+                return adj;
+            }
+
+            loan.interestTotal = adj.adjustedInterestTotal;
+            loan.totalPayable = adj.adjustedTotalPayable;
+            loan.monthlyEMI = adj.revisedEMI;
+
+            if (adj.lastRemPrincipal <= 0) {
+                loan.approvedByNote = `Settled via Lump Sum (Adjusted Interest: ₹${adj.adjustedInterestTotal.toLocaleString()})`;
+            } else {
+                loan.approvedByNote = `Interest & EMI adjusted after ₹${adj.lumpSumTotal.toLocaleString()} Lump Sum (Rem P: ₹${adj.lastRemPrincipal.toLocaleString()}, Rem Int: ₹${adj.lastRemInterest.toLocaleString()}, ${adj.lastRemMonths} mos)`;
+            }
+
+            return adj;
+        }
+
+        function previewLumpSumAdjustment() {
+            const banner = document.getElementById('lumpSumPreviewBanner');
+            if (!banner) return;
+
+            const type = document.getElementById('depType')?.value;
+            const loanId = document.getElementById('depLoanId')?.value;
+            const lumpAmt = Math.max(0, Math.round(parseFloat(document.getElementById('depPrincipal')?.value) || 0));
+
+            if (type !== 'Lump Sum Loan Repayment' || !loanId || lumpAmt <= 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const loan = db.loans.find(l => l.id === loanId);
+            if (!loan) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const st = getLoanRepaymentStats(loan);
+            const newRemPrincipal = Math.max(0, Math.round(loan.principal - st.paidPrincipal - lumpAmt));
+            const remMonths = Math.max(1, Math.round(loan.months - st.emiCount));
+
+            if (newRemPrincipal <= 0) {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `<b>Lump Sum Adjustment Preview:</b> Remaining Principal becomes <b>₹0</b> — Loan will be marked <b>Fully Settled</b> with Revised EMI <b>₹0/mo</b>.`;
+                return;
+            }
+
+            const adj = calculateLoanMetrics(newRemPrincipal, remMonths);
+            const newTotalInt = Math.round(st.paidInterest + adj.interestTotal);
+            const newEMI = Math.round((newRemPrincipal + adj.interestTotal) / remMonths);
+            const saved = Math.max(0, Math.round((loan.interestTotal || 0) - newTotalInt));
+
+            banner.classList.remove('hidden');
+            banner.innerHTML = `<b>Lump Sum Interest Adjustment Preview:</b> Remaining Principal: <b>₹${newRemPrincipal.toLocaleString()}</b> • Adjusted Remaining Interest: <b>₹${adj.interestTotal.toLocaleString()}</b> • Revised Monthly EMI (${remMonths} mos): <b>₹${newEMI.toLocaleString()}/mo</b> ${saved > 0 ? `• <span class="text-emerald-700 font-bold">Interest Reduced by ₹${saved.toLocaleString()}</span>` : ''}`;
+        }
+
         function onDepositMemberOrTypeChange() {
             const uid = document.getElementById('depUserId')?.value;
             const type = document.getElementById('depType')?.value;
@@ -1990,6 +2175,7 @@
                     document.getElementById('depInterest').value = 0;
                     document.getElementById('depNotes').value = 'Monthly Deposit';
                 }
+                previewLumpSumAdjustment();
             } else {
                 const memberApprovedLoans = getVisibleLoans().filter(l => l.userId === uid && l.status.includes('Approved'));
                 loanSelectWrapper.classList.remove('hidden');
@@ -1998,6 +2184,7 @@
                     document.getElementById('depPrincipal').value = '';
                     document.getElementById('depInterest').value = 0;
                     document.getElementById('depNotes').value = '';
+                    previewLumpSumAdjustment();
                 } else {
                     loanSelect.innerHTML = memberApprovedLoans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.id)} - ₹${Math.round(l.principal).toLocaleString()} (${l.months}m)</option>`).join('');
                     fillLoanEmiDetails();
@@ -2009,15 +2196,30 @@
             const loanId = document.getElementById('depLoanId')?.value;
             const type = document.getElementById('depType')?.value;
             const loan = db.loans.find(l => l.id === loanId);
-            if (!loan) return;
+            if (!loan) {
+                previewLumpSumAdjustment();
+                return;
+            }
 
-            const existingEmis = db.transactions.filter(t => t.loanId === loan.id && t.type === 'Loan EMI').length;
-            const nextInstallmentNum = existingEmis + 1;
+            const st = getLoanRepaymentStats(loan);
+            const nextInstallmentNum = st.emiCount + 1;
             const installmentFraction = `${nextInstallmentNum}/${loan.months}`;
 
             if (type === 'Loan EMI') {
-                const perMonthPrincipal = Math.round(loan.principal / loan.months);
-                const perMonthInterest = Math.max(0, Math.round(loan.monthlyEMI - perMonthPrincipal));
+                const remainingMonths = Math.max(1, loan.months - st.emiCount);
+                const remainingPrincipal = Math.max(0, Math.round(loan.principal - st.paidPrincipal));
+                const remainingInterest = Math.max(0, Math.round((loan.interestTotal || 0) - st.paidInterest));
+
+                let perMonthPrincipal = 0;
+                let perMonthInterest = 0;
+                if (remainingMonths === 1) {
+                    perMonthPrincipal = remainingPrincipal;
+                    perMonthInterest = remainingInterest;
+                } else {
+                    perMonthPrincipal = Math.round(remainingPrincipal / remainingMonths);
+                    perMonthInterest = Math.max(0, Math.round(loan.monthlyEMI - perMonthPrincipal));
+                }
+
                 document.getElementById('depPrincipal').value = perMonthPrincipal;
                 document.getElementById('depInterest').value = perMonthInterest;
                 document.getElementById('depNotes').value = `EMI ${installmentFraction}`;
@@ -2026,6 +2228,7 @@
                 document.getElementById('depInterest').value = 0;
                 document.getElementById('depNotes').value = `Lump Sum towards ${loan.id}`;
             }
+            previewLumpSumAdjustment();
         }
 
         function handleAddDeposit(e) {
@@ -2071,11 +2274,20 @@
                 notes
             });
 
+            let adjustmentResult = null;
+            if (type === 'Lump Sum Loan Repayment' && loanId) {
+                adjustmentResult = adjustLoanAfterLumpSum(loanId);
+            }
+
             const depDateEl = document.getElementById('depDate');
             if (depDateEl) depDateEl.value = todayStr;
 
             saveDB('Entry Recorded');
-            showToast('Transaction recorded successfully!', 'success');
+            if (adjustmentResult) {
+                showToast(`Lump sum saved! Revised EMI: ₹${adjustmentResult.revisedEMI.toLocaleString()}/mo (Rem. Principal: ₹${adjustmentResult.remainingPrincipal.toLocaleString()})`, 'success');
+            } else {
+                showToast('Transaction recorded successfully!', 'success');
+            }
             onDepositMemberOrTypeChange();
         }
 
@@ -2144,6 +2356,9 @@
             const txn = db.transactions.find(t => t.id === id);
             if (!txn) return;
 
+            const prevType = txn.type;
+            const prevLoanId = txn.loanId;
+
             const type = document.getElementById('editTxnType').value;
             txn.date = document.getElementById('editTxnDate').value || txn.date;
             txn.userId = document.getElementById('editTxnUserId').value;
@@ -2153,6 +2368,13 @@
             txn.principal = Math.round(parseFloat(document.getElementById('editTxnPrincipal').value) || 0);
             txn.interest = Math.round(parseFloat(document.getElementById('editTxnInterest').value) || 0);
             txn.notes = document.getElementById('editTxnNotes').value.trim();
+
+            if (prevLoanId && (prevType === 'Lump Sum Loan Repayment' || db.transactions.some(t => t.loanId === prevLoanId && t.type === 'Lump Sum Loan Repayment'))) {
+                adjustLoanAfterLumpSum(prevLoanId);
+            }
+            if (txn.loanId && txn.loanId !== prevLoanId && (txn.type === 'Lump Sum Loan Repayment' || db.transactions.some(t => t.loanId === txn.loanId && t.type === 'Lump Sum Loan Repayment'))) {
+                adjustLoanAfterLumpSum(txn.loanId);
+            }
 
             saveDB('Entry Updated');
             closeEditTxnModal();
@@ -2165,7 +2387,13 @@
                 return;
             }
             openConfirmModal('Delete Transaction', 'Are you sure you want to permanently remove this transaction from the ledger?', () => {
+                const target = db.transactions.find(t => t.id === id);
+                const affectedLoanId = target ? target.loanId : '';
+                const wasLumpSum = target && target.type === 'Lump Sum Loan Repayment';
                 db.transactions = db.transactions.filter(t => t.id !== id);
+                if (affectedLoanId && (wasLumpSum || db.transactions.some(t => t.loanId === affectedLoanId && t.type === 'Lump Sum Loan Repayment'))) {
+                    adjustLoanAfterLumpSum(affectedLoanId);
+                }
                 saveDB('Transaction Deleted');
                 showToast('Transaction deleted.', 'info');
             });
@@ -2301,16 +2529,17 @@
                         <strong class="text-sm font-mono-num text-slate-900">₹${Math.round(loan.principal).toLocaleString()}</strong>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                        <span class="text-[11px] text-slate-500 block">Total Interest</span>
-                        <strong class="text-sm font-mono-num text-amber-700">₹${Math.round(loan.interestTotal || 0).toLocaleString()}</strong>
+                        <span class="text-[11px] text-slate-500 block">${st.hasLumpSum ? 'Adjusted Interest' : 'Total Interest'}</span>
+                        <strong class="text-sm font-mono-num text-amber-700">₹${Math.round(st.effectiveInterestTotal).toLocaleString()}</strong>
+                        ${st.interestSaved > 0 ? `<span class="block text-[10px] font-semibold text-emerald-700 mt-0.5">Saved ₹${st.interestSaved.toLocaleString()}</span>` : ''}
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
                         <span class="text-[11px] text-slate-500 block">Total Payable</span>
-                        <strong class="text-sm font-mono-num text-purple-800">₹${Math.round(loan.totalPayable).toLocaleString()}</strong>
+                        <strong class="text-sm font-mono-num text-purple-800">₹${Math.round(st.effectiveTotalPayable).toLocaleString()}</strong>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                        <span class="text-[11px] text-slate-500 block">Monthly EMI</span>
-                        <strong class="text-sm font-mono-num text-slate-900">₹${Math.round(loan.monthlyEMI).toLocaleString()}/mo</strong>
+                        <span class="text-[11px] text-slate-500 block">${st.hasLumpSum ? 'Revised EMI' : 'Monthly EMI'}</span>
+                        <strong class="text-sm font-mono-num text-slate-900">₹${Math.round(st.effectiveMonthlyEMI).toLocaleString()}/mo</strong>
                     </div>
                     <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200/80">
                         <span class="text-[11px] text-emerald-800 block font-semibold">Total Repaid (${escapeHtml(st.installmentStatus)})</span>
@@ -2488,21 +2717,31 @@
         }
 
         function getLoanRepaymentStats(loan) {
-            const loanTxns = db.transactions.filter(t => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'));
-            const emiCount = loanTxns.filter(t => t.type === 'Loan EMI').length;
-            let paidPrincipal = 0;
-            let paidInterest = 0;
-            loanTxns.forEach(t => {
-                paidPrincipal += Math.round(Number(t.principal) || 0);
-                paidInterest += Math.round(Number(t.interest) || 0);
-            });
-            const totalPaid = paidPrincipal + paidInterest;
-            const remainingBalance = Math.max(0, Math.round(loan.totalPayable - totalPaid));
+            const adj = computeLoanLumpSumAdjustment(loan);
+            const effectiveInterestTotal = adj.hasLumpSum
+                ? adj.adjustedInterestTotal
+                : Math.round(Number(loan.interestTotal ?? ((loan.totalPayable || 0) - (loan.principal || 0))));
+            const effectiveTotalPayable = adj.hasLumpSum
+                ? adj.adjustedTotalPayable
+                : Math.round(Number(loan.totalPayable) || (Math.round(Number(loan.principal) || 0) + effectiveInterestTotal));
+            const effectiveMonthlyEMI = adj.hasLumpSum
+                ? adj.revisedEMI
+                : Math.round(Number(loan.monthlyEMI) || 0);
+
+            const totalPaid = adj.paidPrincipal + adj.paidInterest;
+            const remainingBalance = Math.max(0, Math.round(effectiveTotalPayable - totalPaid));
+
             return {
-                emiCount,
-                installmentStatus: `${emiCount}/${loan.months}`,
-                paidPrincipal,
-                paidInterest,
+                emiCount: adj.emiCount,
+                installmentStatus: `${adj.emiCount}/${loan.months}`,
+                paidPrincipal: adj.paidPrincipal,
+                paidInterest: adj.paidInterest,
+                lumpSumTotal: adj.lumpSumTotal,
+                hasLumpSum: adj.hasLumpSum,
+                interestSaved: adj.interestSaved,
+                effectiveInterestTotal,
+                effectiveTotalPayable,
+                effectiveMonthlyEMI,
                 totalPaid,
                 remainingBalance
             };
@@ -2832,14 +3071,16 @@
             const myApprovedLoans = db.loans.filter(l => l.userId === currentUser.userId && l.status.includes('Approved'));
             let myTaken = 0, myPayable = 0, myPaid = 0, myRem = 0;
             let latestProgressLabel = 'No Active Loan';
+            let anyLumpSumAdjusted = false;
 
             myApprovedLoans.forEach(l => {
                 const st = getLoanRepaymentStats(l);
                 myTaken += Math.round(l.principal);
-                myPayable += Math.round(l.totalPayable);
+                myPayable += Math.round(st.effectiveTotalPayable);
                 myPaid += st.totalPaid;
                 myRem += st.remainingBalance;
-                latestProgressLabel = `EMI Paid: ${st.installmentStatus}`;
+                if (st.hasLumpSum) anyLumpSumAdjusted = true;
+                latestProgressLabel = `EMI Paid: ${st.installmentStatus}${st.hasLumpSum ? ' • Int. Adjusted' : ''}`;
             });
 
             setText('myLoanTaken', `₹${myTaken.toLocaleString()}`);
@@ -2909,15 +3150,18 @@
                     activeLoansBody.innerHTML = approvedLoans.map(l => {
                         const st = getLoanRepaymentStats(l);
                         const u = db.users.find(x => x.userId === l.userId);
+                        const savedBadge = st.interestSaved > 0
+                            ? `<span class="block text-[10px] font-semibold text-emerald-700">Saved ₹${st.interestSaved.toLocaleString()}</span>`
+                            : (st.hasLumpSum ? `<span class="block text-[10px] font-semibold text-purple-700">Adjusted</span>` : '');
                         return `
                             <tr class="hover:bg-amber-50/30 transition">
                                 <td class="px-3.5 py-3 font-mono-num text-xs font-bold text-slate-800">${escapeHtml(l.id)}</td>
                                 <td class="px-3.5 py-3 font-semibold text-slate-900">${escapeHtml(l.userName)} <span class="text-xs font-mono-num text-slate-500">(${escapeHtml(l.userId)})</span></td>
                                 <td class="px-3.5 py-3 text-xs text-slate-600">${escapeHtml(u?.office || l.office || '-')}</td>
                                 <td class="px-3.5 py-3 font-mono-num font-bold text-right">₹${Math.round(l.principal).toLocaleString()}</td>
-                                <td class="px-3.5 py-3 font-mono-num text-amber-700 text-right">₹${Math.round(l.interestTotal || 0).toLocaleString()}</td>
-                                <td class="px-3.5 py-3 font-mono-num font-bold text-purple-900 text-right">₹${Math.round(l.totalPayable).toLocaleString()}</td>
-                                <td class="px-3.5 py-3 font-mono-num font-semibold text-emerald-700 text-right">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
+                                <td class="px-3.5 py-3 font-mono-num text-amber-700 text-right">₹${Math.round(st.effectiveInterestTotal).toLocaleString()}${savedBadge}</td>
+                                <td class="px-3.5 py-3 font-mono-num font-bold text-purple-900 text-right">₹${Math.round(st.effectiveTotalPayable).toLocaleString()}</td>
+                                <td class="px-3.5 py-3 font-mono-num font-semibold text-emerald-700 text-right">₹${Math.round(st.effectiveMonthlyEMI).toLocaleString()}/mo</td>
                                 <td class="px-3.5 py-3 text-center"><span class="bg-purple-50 text-purple-900 border border-purple-200/80 font-mono-num font-bold px-2.5 py-0.5 rounded-full text-xs">${escapeHtml(st.installmentStatus)}</span></td>
                                 <td class="px-3.5 py-3 font-mono-num font-bold text-emerald-700 text-right">₹${st.totalPaid.toLocaleString()}</td>
                                 <td class="px-3.5 py-3 font-mono-num font-extrabold text-rose-700 text-right">₹${st.remainingBalance.toLocaleString()}</td>
@@ -2963,8 +3207,8 @@
                                 <button onclick="deleteLoan('${escapeHtml(l.id)}')" class="text-[11px] text-rose-600 font-semibold hover:underline">Delete</button>
                             </div>`;
                         }
-
-                        const interestVal = Math.round(l.interestTotal ?? ((l.totalPayable || 0) - (l.principal || 0)));
+                        const st = getLoanRepaymentStats(l);
+                        const interestVal = Math.round(st.effectiveInterestTotal);
 
                         return `
                             <tr class="hover:bg-slate-50/80 transition">
@@ -2972,9 +3216,9 @@
                                 <td class="px-3 py-3 font-medium text-slate-900">${escapeHtml(l.userName)} <span class="text-xs font-mono-num text-slate-500">(${escapeHtml(l.userId)})</span></td>
                                 <td class="px-3 py-3 font-mono-num font-bold text-right">₹${Math.round(l.principal).toLocaleString()}</td>
                                 <td class="px-3 py-3 font-mono-num text-xs">${l.months} mos</td>
-                                <td class="px-3 py-3 font-mono-num text-amber-700 font-bold text-right">₹${interestVal.toLocaleString()}</td>
-                                <td class="px-3 py-3 font-mono-num text-purple-800 font-bold text-right">₹${Math.round(l.totalPayable).toLocaleString()}</td>
-                                <td class="px-3 py-3 font-mono-num text-emerald-700 font-bold text-right">₹${Math.round(l.monthlyEMI).toLocaleString()}/mo</td>
+                                <td class="px-3 py-3 font-mono-num text-amber-700 font-bold text-right">₹${interestVal.toLocaleString()}${st.interestSaved > 0 ? `<span class="block text-[10px] font-semibold text-emerald-700">Saved ₹${st.interestSaved.toLocaleString()}</span>` : ''}</td>
+                                <td class="px-3 py-3 font-mono-num text-purple-800 font-bold text-right">₹${Math.round(st.effectiveTotalPayable).toLocaleString()}</td>
+                                <td class="px-3 py-3 font-mono-num text-emerald-700 font-bold text-right">₹${Math.round(st.effectiveMonthlyEMI).toLocaleString()}/mo</td>
                                 <td class="px-3 py-3 text-xs text-slate-600">${escapeHtml(l.purpose)}</td>
                                 <td class="px-3 py-3">
                                     <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeColor}">${escapeHtml(l.status)}</span>
