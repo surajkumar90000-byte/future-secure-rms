@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Future Secure RMS Society — Cooperative Savings & Credit Portal</title>
-    <!-- Fonts: Euclid Circular B, Plus Jakarta Sans (fallback) & JetBrains Mono -->
+    <!-- Fonts: Euclid Circular B & Plus Jakarta Sans (fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.cdnfonts.com/css/euclid-circular-b" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -17,7 +17,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Euclid Circular B"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        mono: ['"Euclid Circular B"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                     }
                 }
             }
@@ -29,10 +29,12 @@
         body {
             font-family: 'Euclid Circular B', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
+            font-feature-settings: "zero" 0;
         }
-        .font-mono-num {
-            font-family: 'JetBrains Mono', monospace;
+        .font-mono-num, code {
+            font-family: 'Euclid Circular B', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-variant-numeric: tabular-nums;
+            font-feature-settings: "zero" 0;
         }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -343,6 +345,10 @@
                         </div>
 
                         <form onsubmit="handleAddDeposit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mt-4">
+                            <div id="depDateWrapper" class="hidden">
+                                <label class="text-xs font-semibold text-purple-800">Entry Date (Master)</label>
+                                <input type="date" id="depDate" class="w-full p-2.5 border border-purple-300 rounded-xl mt-1 text-sm font-mono-num bg-purple-50/50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
+                            </div>
                             <div>
                                 <label class="text-xs font-semibold text-slate-600">Select Member (Emp ID)</label>
                                 <select id="depUserId" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none" onchange="onDepositMemberOrTypeChange()"></select>
@@ -470,6 +476,72 @@
                 <!-- ==================== TAB 3: LOAN WORKFLOW & MEMBER STATUS ==================== -->
                 <div id="tabLoans" class="tab-content space-y-5">
 
+                    <!-- Master Direct / Historical Loan Entry Box -->
+                    <div id="masterLoanEntryBox" class="hidden bg-white rounded-2xl border border-purple-200/80 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/70 flex items-center justify-center">
+                                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Direct / Historical Loan Entry (Master Admin)</h3>
+                                    <p class="text-xs text-slate-500">Record a sanctioned or previous loan for any member with custom or recalculated EMI &amp; interest.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleMasterAddLoan(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Select Member</label>
+                                <select id="mLoanUserId" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Disbursement Date</label>
+                                <input type="date" id="mLoanDate" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Sanctioned Principal (₹)</label>
+                                <input type="number" step="1" min="1" id="mLoanPrincipal" required oninput="autoCalcMasterLoanFields()" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 100000">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Tenure (Months)</label>
+                                <input type="number" step="1" min="1" max="240" id="mLoanMonths" required oninput="autoCalcMasterLoanFields()" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 12">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Total Interest (₹)</label>
+                                <input type="number" step="1" min="0" id="mLoanInterest" required oninput="updateMasterLoanTotalPayable()" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 2074">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Total Payable (₹)</label>
+                                <input type="number" step="1" min="1" id="mLoanTotalPayable" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-purple-50/50 focus:bg-white outline-none" placeholder="Principal + Interest">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Monthly EMI (₹)</label>
+                                <input type="number" step="1" min="1" id="mLoanEMI" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 5774">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Approval Status</label>
+                                <select id="mLoanStatus" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none">
+                                    <option value="Approved by Chairman">Approved by Chairman</option>
+                                    <option value="Approved (Master Override)">Approved (Master Override)</option>
+                                    <option value="Pending Accountant">Pending Accountant</option>
+                                    <option value="Pending Vice Chairman">Pending Vice Chairman</option>
+                                    <option value="Pending Chairman">Pending Chairman</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-semibold text-slate-600">Purpose / Remarks</label>
+                                <input type="text" id="mLoanPurpose" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. Personal / Recalculated at 3%">
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end">
+                                <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-purple-800 hover:bg-purple-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>Save Loan Entry</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
                     <!-- Apply for Loan Form -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
                         <h3 class="font-bold text-slate-900 text-sm sm:text-base">Apply for Society Loan</h3>
@@ -547,6 +619,7 @@
                                         <th class="px-3.5 py-3 font-semibold text-center">EMIs</th>
                                         <th class="px-3.5 py-3 font-semibold text-right">Paid</th>
                                         <th class="px-3.5 py-3 font-semibold text-right">Remaining</th>
+                                        <th class="px-3.5 py-3 font-semibold text-center">Ledger</th>
                                     </tr>
                                 </thead>
                                 <tbody id="activeLoansSummaryBody" class="divide-y divide-slate-100"></tbody>
@@ -720,10 +793,14 @@
 
                     <!-- 1. Add Bank Interest to Corpus -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Add Bank Interest to Society Corpus (Master Authority)</h3>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Add Bank Interest to Society Corpus</h3>
                         <p class="text-xs text-slate-500 mt-0.5 mb-4">Interest received from the society's bank account directly increases the Net Available Corpus.</p>
 
-                        <form onsubmit="handleAddBankInterest(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
+                        <form onsubmit="handleAddBankInterest(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end mb-5">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-600">Entry Date</label>
+                                <input type="date" id="bankIntDate" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                            </div>
                             <div>
                                 <label class="text-xs font-semibold text-slate-600">Bank Interest Amount (₹)</label>
                                 <input type="number" step="1" id="bankIntAmount" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="e.g. 5000">
@@ -803,45 +880,45 @@
 
         <!-- ==================== BOTTOM FLOATING GLASSY ICON NAVIGATION DOCK ==================== -->
         <nav aria-label="Bottom Navigation" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl print:hidden">
-            <div class="bg-white/80 backdrop-blur-xl border border-purple-200/80 shadow-2xl shadow-purple-950/15 rounded-2xl p-1.5 flex items-center justify-around gap-1">
+            <div class="bg-white/80 backdrop-blur-xl border border-slate-200/90 shadow-2xl shadow-slate-950/15 rounded-2xl p-1.5 flex items-center justify-around gap-1">
                 <button id="tabBtn-tabHome" onclick="switchTab('tabHome', true)"
-                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Home</span>
                 </button>
 
                 <button id="tabBtn-tabOverview" onclick="switchTab('tabOverview', true)"
-                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="receipt-text" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Ledger</span>
                 </button>
 
                 <button id="tabBtn-tabMembersDeposit" onclick="switchTab('tabMembersDeposit', true)"
-                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="piggy-bank" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Deposits</span>
                 </button>
 
                 <button id="tabBtn-tabLoans" onclick="switchTab('tabLoans', true)"
-                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="briefcase" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Loans</span>
                 </button>
 
                 <button id="tabBtn-tabCalculator" onclick="switchTab('tabCalculator', true)"
-                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="calculator" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">EMI Calc</span>
                 </button>
 
                 <button id="btnTabUsers" onclick="switchTab('tabUsers', true)"
-                    class="tab-btn hidden flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn hidden flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Users</span>
                 </button>
 
                 <button id="btnTabMaster" onclick="switchTab('tabMaster', true)"
-                    class="tab-btn hidden flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-purple-700">
+                    class="tab-btn hidden flex-1 flex flex-col items-center justify-center py-2 px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
                     <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-[78px]">Master</span>
                 </button>
@@ -1003,6 +1080,210 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MASTER EDIT TRANSACTION MODAL ==================== -->
+    <div id="editTxnModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base leading-tight">Edit Ledger Entry (Master)</h3>
+                    <p id="editTxnModalSubtitle" class="text-xs text-slate-300 font-mono-num">TXN</p>
+                </div>
+                <button type="button" onclick="closeEditTxnModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditTxn(event)" class="p-6 space-y-3.5 max-h-[78vh] overflow-y-auto">
+                <input type="hidden" id="editTxnId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Entry Date</label>
+                        <input type="date" id="editTxnDate" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Member (Emp ID)</label>
+                        <select id="editTxnUserId" required onchange="onEditTxnMemberOrTypeChange()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                        <select id="editTxnType" required onchange="onEditTxnMemberOrTypeChange()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                            <option value="Monthly Contribution">Monthly Contribution</option>
+                            <option value="Loan EMI">Loan EMI</option>
+                            <option value="Lump Sum Loan Repayment">Lump Sum Loan Repayment</option>
+                        </select>
+                    </div>
+                    <div id="editTxnLoanWrapper" class="hidden">
+                        <label class="block text-xs font-semibold text-purple-800 mb-1">Linked Loan</label>
+                        <select id="editTxnLoanId" class="w-full p-2.5 border border-purple-300 rounded-xl text-sm bg-purple-50/70 focus:bg-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Installment Label</label>
+                        <input type="text" id="editTxnInstallment" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none" placeholder="- or 1/12">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Principal Amount (₹)</label>
+                        <input type="number" step="1" id="editTxnPrincipal" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Interest Amount (₹)</label>
+                        <input type="number" step="1" id="editTxnInterest" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Remarks</label>
+                        <input type="text" id="editTxnNotes" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeEditTxnModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MASTER EDIT BANK INTEREST MODAL ==================== -->
+    <div id="editBankIntModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 text-base">Edit Bank Interest Entry</h3>
+            <form onsubmit="handleSaveEditBankInt(event)" class="mt-4 space-y-3">
+                <input type="hidden" id="editBankIntId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Entry Date</label>
+                    <input type="date" id="editBankIntDate" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                    <input type="number" step="1" id="editBankIntAmount" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Remarks</label>
+                    <input type="text" id="editBankIntNotes" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditBankIntModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MASTER EDIT LOAN MODAL ==================== -->
+    <div id="editLoanModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base leading-tight">Edit Loan Details (Master)</h3>
+                    <p id="editLoanModalSubtitle" class="text-xs text-slate-300 font-mono-num">LN</p>
+                </div>
+                <button type="button" onclick="closeEditLoanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditLoan(event)" class="p-6 space-y-3.5 max-h-[78vh] overflow-y-auto">
+                <input type="hidden" id="editLoanId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Disbursement Date</label>
+                        <input type="date" id="editLoanDate" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="editLoanStatus" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                            <option value="Approved by Chairman">Approved by Chairman</option>
+                            <option value="Approved (VC in Chairman Absence)">Approved (VC in Chairman Absence)</option>
+                            <option value="Approved (Master Override)">Approved (Master Override)</option>
+                            <option value="Pending Accountant">Pending Accountant</option>
+                            <option value="Pending Vice Chairman">Pending Vice Chairman</option>
+                            <option value="Pending Chairman">Pending Chairman</option>
+                            <option value="Rejected by Chairman">Rejected by Chairman</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Principal (₹)</label>
+                        <input type="number" step="1" id="editLoanPrincipal" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tenure (Months)</label>
+                        <input type="number" step="1" id="editLoanMonths" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Interest (₹)</label>
+                        <input type="number" step="1" id="editLoanInterest" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Payable (₹)</label>
+                        <input type="number" step="1" id="editLoanTotalPayable" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly EMI (₹)</label>
+                        <input type="number" step="1" id="editLoanEMI" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Purpose</label>
+                        <input type="text" id="editLoanPurpose" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Approval / Rate Revision Note</label>
+                        <input type="text" id="editLoanNote" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeEditLoanModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition">Save Loan Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== DATEWISE LOAN LEDGER MODAL ==================== -->
+    <div id="loanLedgerModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                <div>
+                    <h3 id="loanLedgerModalTitle" class="font-bold text-base sm:text-lg leading-tight">Loan Ledger (Datewise)</h3>
+                    <p id="loanLedgerModalSub" class="text-xs text-purple-300 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeLoanLedgerModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+                <!-- Loan Terms Summary Grid -->
+                <div id="loanLedgerSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+
+                <!-- Datewise Schedule Table -->
+                <div class="border border-slate-200/80 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Date</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Transaction Type</th>
+                                <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Disbursed (₹)</th>
+                                <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Prepayment (₹)</th>
+                                <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">EMI Paid (₹)</th>
+                                <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Total Repayment (₹)</th>
+                                <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Cumulative Repaid (₹)</th>
+                                <th class="px-3 py-2.5 font-semibold">Details / Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loanLedgerTableBody" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="loanLedgerTableFoot"></tfoot>
+                    </table>
+                </div>
+
+                <div id="loanLedgerPendingBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 font-medium"></div>
+            </div>
         </div>
     </div>
 
@@ -1591,6 +1872,16 @@
 
             const isAccOrMaster = (currentUser.role === 'accountant' || currentUser.role === 'master');
             document.getElementById('accountantDepositBox')?.classList.toggle('hidden', !isAccOrMaster);
+            document.getElementById('depDateWrapper')?.classList.toggle('hidden', currentUser.role !== 'master');
+            document.getElementById('masterLoanEntryBox')?.classList.toggle('hidden', currentUser.role !== 'master');
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const depDateEl = document.getElementById('depDate');
+            if (depDateEl && !depDateEl.value) depDateEl.value = todayStr;
+            const bankDateEl = document.getElementById('bankIntDate');
+            if (bankDateEl && !bankDateEl.value) bankDateEl.value = todayStr;
+            const mLoanDateEl = document.getElementById('mLoanDate');
+            if (mLoanDateEl && !mLoanDateEl.value) mLoanDateEl.value = todayStr;
 
             const canManageUsers = (currentUser.role === 'master' || currentUser.role === 'chairman');
             document.getElementById('btnTabUsers')?.classList.toggle('hidden', !canManageUsers);
@@ -1635,11 +1926,11 @@
                 const btn = document.getElementById(btnId);
                 if (!btn) return;
                 if (id === tabId) {
-                    btn.classList.remove('text-purple-600/80', 'hover:text-purple-900', 'hover:bg-purple-50/80');
-                    btn.classList.add('bg-purple-100/90', 'text-purple-900', 'ring-1', 'ring-purple-300/80', 'shadow-sm', 'scale-[1.03]');
+                    btn.classList.remove('text-black', 'opacity-75', 'hover:bg-black/5');
+                    btn.classList.add('bg-purple-100/80', 'text-purple-700', 'ring-1', 'ring-purple-300/80', 'shadow-sm', 'scale-[1.03]');
                 } else {
-                    btn.classList.remove('bg-purple-100/90', 'text-purple-900', 'ring-1', 'ring-purple-300/80', 'shadow-sm', 'scale-[1.03]');
-                    btn.classList.add('text-purple-600/80', 'hover:text-purple-900', 'hover:bg-purple-50/80');
+                    btn.classList.remove('bg-purple-100/80', 'text-purple-700', 'ring-1', 'ring-purple-300/80', 'shadow-sm', 'scale-[1.03]');
+                    btn.classList.add('text-black', 'opacity-75', 'hover:bg-black/5');
                 }
             });
 
@@ -1744,6 +2035,10 @@
             const principal = Math.round(parseFloat(document.getElementById('depPrincipal').value) || 0);
             const interest = Math.round(parseFloat(document.getElementById('depInterest').value) || 0);
             let notes = document.getElementById('depNotes').value.trim();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const customDate = (currentUser && currentUser.role === 'master')
+                ? (document.getElementById('depDate')?.value || todayStr)
+                : todayStr;
 
             let loanId = '';
             let installmentLabel = '-';
@@ -1766,7 +2061,7 @@
 
             db.transactions.unshift({
                 id: 'TXN' + Date.now().toString().slice(-4),
-                date: new Date().toISOString().split('T')[0],
+                date: customDate,
                 userId,
                 type,
                 loanId,
@@ -1776,9 +2071,92 @@
                 notes
             });
 
+            const depDateEl = document.getElementById('depDate');
+            if (depDateEl) depDateEl.value = todayStr;
+
             saveDB('Entry Recorded');
             showToast('Transaction recorded successfully!', 'success');
             onDepositMemberOrTypeChange();
+        }
+
+        function openEditTxnModal(id) {
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can modify previous entries.', 'error');
+                return;
+            }
+            const txn = db.transactions.find(t => t.id === id);
+            if (!txn) return;
+
+            document.getElementById('editTxnId').value = txn.id;
+            setText('editTxnModalSubtitle', `Entry ID: ${txn.id}`);
+            document.getElementById('editTxnDate').value = txn.date || new Date().toISOString().split('T')[0];
+
+            const userSelect = document.getElementById('editTxnUserId');
+            userSelect.innerHTML = db.users.map(u => `<option value="${escapeHtml(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.userId)})</option>`).join('');
+            userSelect.value = txn.userId;
+
+            document.getElementById('editTxnType').value = txn.type || 'Monthly Contribution';
+            document.getElementById('editTxnInstallment').value = txn.installmentLabel || '-';
+            document.getElementById('editTxnPrincipal').value = Math.round(Number(txn.principal) || 0);
+            document.getElementById('editTxnInterest').value = Math.round(Number(txn.interest) || 0);
+            document.getElementById('editTxnNotes').value = txn.notes || '';
+
+            onEditTxnMemberOrTypeChange(txn.loanId || '');
+            document.getElementById('editTxnModal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeEditTxnModal() {
+            document.getElementById('editTxnModal')?.classList.add('hidden');
+        }
+
+        function onEditTxnMemberOrTypeChange(selectedLoanId = '') {
+            const uid = document.getElementById('editTxnUserId')?.value;
+            const type = document.getElementById('editTxnType')?.value;
+            const loanWrapper = document.getElementById('editTxnLoanWrapper');
+            const loanSelect = document.getElementById('editTxnLoanId');
+            if (!loanWrapper || !loanSelect) return;
+
+            if (type === 'Monthly Contribution') {
+                loanWrapper.classList.add('hidden');
+                loanSelect.innerHTML = '';
+            } else {
+                const memberLoans = db.loans.filter(l => l.userId === uid);
+                loanWrapper.classList.remove('hidden');
+                if (memberLoans.length === 0) {
+                    loanSelect.innerHTML = `<option value="">No Loan Found</option>`;
+                } else {
+                    loanSelect.innerHTML = memberLoans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.id)} - ₹${Math.round(l.principal).toLocaleString()} (${l.months}m)</option>`).join('');
+                    if (selectedLoanId && memberLoans.some(l => l.id === selectedLoanId)) {
+                        loanSelect.value = selectedLoanId;
+                    }
+                }
+            }
+        }
+
+        function handleSaveEditTxn(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can modify previous entries.', 'error');
+                return;
+            }
+            const id = document.getElementById('editTxnId').value;
+            const txn = db.transactions.find(t => t.id === id);
+            if (!txn) return;
+
+            const type = document.getElementById('editTxnType').value;
+            txn.date = document.getElementById('editTxnDate').value || txn.date;
+            txn.userId = document.getElementById('editTxnUserId').value;
+            txn.type = type;
+            txn.loanId = (type === 'Monthly Contribution') ? '' : (document.getElementById('editTxnLoanId').value || '');
+            txn.installmentLabel = document.getElementById('editTxnInstallment').value.trim() || '-';
+            txn.principal = Math.round(parseFloat(document.getElementById('editTxnPrincipal').value) || 0);
+            txn.interest = Math.round(parseFloat(document.getElementById('editTxnInterest').value) || 0);
+            txn.notes = document.getElementById('editTxnNotes').value.trim();
+
+            saveDB('Entry Updated');
+            closeEditTxnModal();
+            showToast(`Transaction ${txn.id} updated!`, 'success');
         }
 
         function deleteTransaction(id) {
@@ -1794,6 +2172,275 @@
         }
 
         // ==================== LOANS WORKFLOW ====================
+        function autoCalcMasterLoanFields() {
+            const p = parseFloat(document.getElementById('mLoanPrincipal')?.value) || 0;
+            const m = parseInt(document.getElementById('mLoanMonths')?.value, 10) || 1;
+            if (p > 0 && m > 0) {
+                const res = calculateLoanMetrics(p, m);
+                document.getElementById('mLoanInterest').value = res.interestTotal;
+                document.getElementById('mLoanTotalPayable').value = res.totalPayable;
+                document.getElementById('mLoanEMI').value = res.monthlyEMI;
+            }
+        }
+
+        function updateMasterLoanTotalPayable() {
+            const p = Math.round(parseFloat(document.getElementById('mLoanPrincipal')?.value) || 0);
+            const i = Math.round(parseFloat(document.getElementById('mLoanInterest')?.value) || 0);
+            const m = Math.max(1, parseInt(document.getElementById('mLoanMonths')?.value, 10) || 1);
+            const tot = p + i;
+            document.getElementById('mLoanTotalPayable').value = tot;
+            document.getElementById('mLoanEMI').value = Math.round(tot / m);
+        }
+
+        function handleMasterAddLoan(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can add direct loan entries.', 'error');
+                return;
+            }
+            const uid = document.getElementById('mLoanUserId').value;
+            const u = db.users.find(x => x.userId === uid);
+            if (!u) return;
+
+            const disbursedDate = document.getElementById('mLoanDate').value || new Date().toISOString().split('T')[0];
+            const principal = Math.round(parseFloat(document.getElementById('mLoanPrincipal').value) || 0);
+            const months = Math.max(1, parseInt(document.getElementById('mLoanMonths').value, 10) || 1);
+            const interestTotal = Math.round(parseFloat(document.getElementById('mLoanInterest').value) || 0);
+            const totalPayable = Math.round(parseFloat(document.getElementById('mLoanTotalPayable').value) || (principal + interestTotal));
+            const monthlyEMI = Math.round(parseFloat(document.getElementById('mLoanEMI').value) || Math.round(totalPayable / months));
+            const status = document.getElementById('mLoanStatus').value;
+            const purpose = document.getElementById('mLoanPurpose').value.trim();
+
+            const newLoan = {
+                id: 'LN' + Date.now().toString().slice(-4),
+                userId: u.userId,
+                userName: u.name,
+                office: u.office || '-',
+                disbursedDate,
+                principal,
+                months,
+                purpose,
+                interestTotal,
+                totalPayable,
+                monthlyEMI,
+                status,
+                approvedByNote: `Recorded by Master (${formatDateDDMMYYYY(disbursedDate)})`
+            };
+
+            db.loans.unshift(newLoan);
+            saveDB('Loan Entry Added');
+            e.target.reset();
+            const mLoanDateEl = document.getElementById('mLoanDate');
+            if (mLoanDateEl) mLoanDateEl.value = new Date().toISOString().split('T')[0];
+            showToast(`Loan ${newLoan.id} for ${u.name} added!`, 'success');
+        }
+
+        function openEditLoanModal(loanId) {
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can edit loan details.', 'error');
+                return;
+            }
+            const l = db.loans.find(x => x.id === loanId);
+            if (!l) return;
+
+            document.getElementById('editLoanId').value = l.id;
+            setText('editLoanModalSubtitle', `${l.id} • ${l.userName} (${l.userId})`);
+            document.getElementById('editLoanDate').value = l.disbursedDate || '';
+            document.getElementById('editLoanStatus').value = l.status || 'Approved by Chairman';
+            document.getElementById('editLoanPrincipal').value = Math.round(l.principal || 0);
+            document.getElementById('editLoanMonths').value = Math.round(l.months || 12);
+            document.getElementById('editLoanInterest').value = Math.round(l.interestTotal || 0);
+            document.getElementById('editLoanTotalPayable').value = Math.round(l.totalPayable || 0);
+            document.getElementById('editLoanEMI').value = Math.round(l.monthlyEMI || 0);
+            document.getElementById('editLoanPurpose').value = l.purpose || '';
+            document.getElementById('editLoanNote').value = l.approvedByNote || '';
+
+            document.getElementById('editLoanModal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeEditLoanModal() {
+            document.getElementById('editLoanModal')?.classList.add('hidden');
+        }
+
+        function handleSaveEditLoan(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') return;
+            const id = document.getElementById('editLoanId').value;
+            const l = db.loans.find(x => x.id === id);
+            if (!l) return;
+
+            l.disbursedDate = document.getElementById('editLoanDate').value || l.disbursedDate || '';
+            l.status = document.getElementById('editLoanStatus').value;
+            l.principal = Math.round(parseFloat(document.getElementById('editLoanPrincipal').value) || 0);
+            l.months = Math.max(1, parseInt(document.getElementById('editLoanMonths').value, 10) || 1);
+            l.interestTotal = Math.round(parseFloat(document.getElementById('editLoanInterest').value) || 0);
+            l.totalPayable = Math.round(parseFloat(document.getElementById('editLoanTotalPayable').value) || (l.principal + l.interestTotal));
+            l.monthlyEMI = Math.round(parseFloat(document.getElementById('editLoanEMI').value) || Math.round(l.totalPayable / l.months));
+            l.purpose = document.getElementById('editLoanPurpose').value.trim();
+            l.approvedByNote = document.getElementById('editLoanNote').value.trim();
+
+            saveDB(`Loan ${l.id} Updated`);
+            closeEditLoanModal();
+            showToast(`Loan ${l.id} updated successfully!`, 'success');
+        }
+
+        function openLoanLedgerModal(loanId) {
+            const loan = db.loans.find(l => l.id === loanId);
+            if (!loan) return;
+
+            const st = getLoanRepaymentStats(loan);
+            setText('loanLedgerModalTitle', `Loan Ledger (Datewise) — ${loan.userName}`);
+            setText('loanLedgerModalSub', `Loan ID: ${loan.id} • Sanctioned: ₹${Math.round(loan.principal).toLocaleString()} • Tenure: ${loan.months} Months • ${loan.purpose}`);
+
+            const summaryGrid = document.getElementById('loanLedgerSummaryGrid');
+            if (summaryGrid) {
+                summaryGrid.innerHTML = `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 block">Loan Principal</span>
+                        <strong class="text-sm font-mono-num text-slate-900">₹${Math.round(loan.principal).toLocaleString()}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 block">Total Interest</span>
+                        <strong class="text-sm font-mono-num text-amber-700">₹${Math.round(loan.interestTotal || 0).toLocaleString()}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 block">Total Payable</span>
+                        <strong class="text-sm font-mono-num text-purple-800">₹${Math.round(loan.totalPayable).toLocaleString()}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 block">Monthly EMI</span>
+                        <strong class="text-sm font-mono-num text-slate-900">₹${Math.round(loan.monthlyEMI).toLocaleString()}/mo</strong>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200/80">
+                        <span class="text-[11px] text-emerald-800 block font-semibold">Total Repaid (${escapeHtml(st.installmentStatus)})</span>
+                        <strong class="text-sm font-mono-num text-emerald-700">₹${st.totalPaid.toLocaleString()}</strong>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-200/80">
+                        <span class="text-[11px] text-rose-700 block font-semibold">Remaining Balance</span>
+                        <strong class="text-sm font-mono-num text-rose-700">₹${st.remainingBalance.toLocaleString()}</strong>
+                    </div>
+                `;
+            }
+
+            const rows = [];
+            if (Array.isArray(loan.milestones) && loan.milestones.length > 0) {
+                loan.milestones.forEach(m => {
+                    rows.push({
+                        date: m.date,
+                        type: m.type,
+                        disbursed: Math.round(Number(m.disbursed) || 0),
+                        prepayment: 0,
+                        emiPaid: 0,
+                        notes: m.notes || ''
+                    });
+                });
+            } else if (loan.disbursedDate) {
+                rows.push({
+                    date: loan.disbursedDate,
+                    type: 'Disbursement',
+                    disbursed: Math.round(loan.principal || 0),
+                    prepayment: 0,
+                    emiPaid: 0,
+                    notes: loan.approvedByNote || 'Loan Disbursed'
+                });
+            }
+
+            const loanTxns = db.transactions
+                .filter(t => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'))
+                .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+            loanTxns.forEach(t => {
+                const amt = Math.round(Number(t.principal) || 0) + Math.round(Number(t.interest) || 0);
+                const isPrepay = t.type === 'Lump Sum Loan Repayment';
+                rows.push({
+                    date: t.date,
+                    type: isPrepay ? 'Prepayment' : `EMI ${t.installmentLabel || ''}`.trim(),
+                    disbursed: 0,
+                    prepayment: isPrepay ? amt : 0,
+                    emiPaid: isPrepay ? 0 : amt,
+                    notes: t.notes || '-'
+                });
+            });
+
+            rows.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+            let cumRepaid = 0;
+            let totDisbursed = 0;
+            let totPrepay = 0;
+            let totEmi = 0;
+
+            const tbody = document.getElementById('loanLedgerTableBody');
+            if (tbody) {
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">No datewise entries recorded yet.</td></tr>`;
+                } else {
+                    tbody.innerHTML = rows.map(r => {
+                        const rowRepay = r.prepayment + r.emiPaid;
+                        cumRepaid += rowRepay;
+                        totDisbursed += r.disbursed;
+                        totPrepay += r.prepayment;
+                        totEmi += r.emiPaid;
+
+                        const typeBadge = r.disbursed > 0
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : r.prepayment > 0
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : r.emiPaid > 0
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 border-slate-200';
+
+                        return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="px-3 py-2.5 font-mono-num whitespace-nowrap text-slate-700">${escapeHtml(formatDateDDMMYYYY(r.date))}</td>
+                                <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${typeBadge}">${escapeHtml(r.type)}</span></td>
+                                <td class="px-3 py-2.5 font-mono-num text-right ${r.disbursed > 0 ? 'font-bold text-rose-700' : 'text-slate-400'}">₹${r.disbursed.toLocaleString()}</td>
+                                <td class="px-3 py-2.5 font-mono-num text-right ${r.prepayment > 0 ? 'font-bold text-blue-700' : 'text-slate-400'}">₹${r.prepayment.toLocaleString()}</td>
+                                <td class="px-3 py-2.5 font-mono-num text-right ${r.emiPaid > 0 ? 'font-bold text-emerald-700' : 'text-slate-400'}">₹${r.emiPaid.toLocaleString()}</td>
+                                <td class="px-3 py-2.5 font-mono-num text-right font-semibold text-slate-800">₹${rowRepay.toLocaleString()}</td>
+                                <td class="px-3 py-2.5 font-mono-num text-right font-bold text-purple-900">₹${cumRepaid.toLocaleString()}</td>
+                                <td class="px-3 py-2.5 text-slate-600">${escapeHtml(r.notes)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const tfoot = document.getElementById('loanLedgerTableFoot');
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900">
+                        <td colspan="2" class="px-3 py-2.5">TOTAL</td>
+                        <td class="px-3 py-2.5 font-mono-num text-right text-rose-700">₹${(totDisbursed || Math.round(loan.principal)).toLocaleString()}</td>
+                        <td class="px-3 py-2.5 font-mono-num text-right text-blue-700">₹${totPrepay.toLocaleString()}</td>
+                        <td class="px-3 py-2.5 font-mono-num text-right text-emerald-700">₹${totEmi.toLocaleString()}</td>
+                        <td class="px-3 py-2.5 font-mono-num text-right">₹${cumRepaid.toLocaleString()}</td>
+                        <td class="px-3 py-2.5 font-mono-num text-right text-purple-900">₹${cumRepaid.toLocaleString()}</td>
+                        <td class="px-3 py-2.5 text-amber-800">${st.remainingBalance > 0 ? `Pending Balance: ₹${st.remainingBalance.toLocaleString()}` : 'Loan Fully Paid'}</td>
+                    </tr>
+                `;
+            }
+
+            const banner = document.getElementById('loanLedgerPendingBanner');
+            if (banner) {
+                if (loan.approvedByNote || st.remainingBalance > 0) {
+                    banner.classList.remove('hidden');
+                    banner.innerText = loan.approvedByNote
+                        ? `Notes: ${loan.approvedByNote}`
+                        : `Pending Balance: ₹${st.remainingBalance.toLocaleString()} (${st.installmentStatus} EMIs paid)`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('loanLedgerModal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeLoanLedgerModal() {
+            document.getElementById('loanLedgerModal')?.classList.add('hidden');
+        }
+
         function handleLoanApply(e) {
             e.preventDefault();
             const p = Math.round(parseFloat(document.getElementById('loanAmount').value));
@@ -1864,18 +2511,51 @@
         // ==================== MASTER SETTINGS ====================
         function handleAddBankInterest(e) {
             e.preventDefault();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const entryDate = document.getElementById('bankIntDate')?.value || todayStr;
             const amount = Math.round(parseFloat(document.getElementById('bankIntAmount').value) || 0);
             const notes = document.getElementById('bankIntNotes').value.trim();
             if (!db.bankInterests) db.bankInterests = [];
             db.bankInterests.unshift({
                 id: 'BNK' + Date.now().toString().slice(-4),
-                date: new Date().toISOString().split('T')[0],
+                date: entryDate,
                 amount,
                 notes
             });
             saveDB('Bank Interest Added');
             showToast(`₹${amount.toLocaleString()} bank interest added to corpus!`, 'success');
             e.target.reset();
+            const bankDateEl = document.getElementById('bankIntDate');
+            if (bankDateEl) bankDateEl.value = todayStr;
+        }
+
+        function openEditBankIntModal(id) {
+            if (!currentUser || currentUser.role !== 'master') return;
+            const entry = (db.bankInterests || []).find(b => b.id === id);
+            if (!entry) return;
+            document.getElementById('editBankIntId').value = entry.id;
+            document.getElementById('editBankIntDate').value = entry.date || new Date().toISOString().split('T')[0];
+            document.getElementById('editBankIntAmount').value = Math.round(Number(entry.amount) || 0);
+            document.getElementById('editBankIntNotes').value = entry.notes || '';
+            document.getElementById('editBankIntModal')?.classList.remove('hidden');
+        }
+
+        function closeEditBankIntModal() {
+            document.getElementById('editBankIntModal')?.classList.add('hidden');
+        }
+
+        function handleSaveEditBankInt(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'master') return;
+            const id = document.getElementById('editBankIntId').value;
+            const entry = (db.bankInterests || []).find(b => b.id === id);
+            if (!entry) return;
+            entry.date = document.getElementById('editBankIntDate').value || entry.date;
+            entry.amount = Math.round(parseFloat(document.getElementById('editBankIntAmount').value) || 0);
+            entry.notes = document.getElementById('editBankIntNotes').value.trim();
+            saveDB('Bank Interest Updated');
+            closeEditBankIntModal();
+            showToast('Bank interest entry updated!', 'success');
         }
 
         function deleteBankInterest(id) {
@@ -1979,7 +2659,7 @@
                     String(formattedDate).toLowerCase().includes(searchQuery) ||
                     String(t.date || '').toLowerCase().includes(searchQuery)
                 );
-            });
+            }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
             setText('ledgerFilterCount', `${filtered.length} of ${visibleTransactions.length}`);
 
@@ -1988,7 +2668,8 @@
                 return;
             }
 
-            const canDel = (currentUser.role === 'master' || currentUser.role === 'accountant');
+            const isMaster = currentUser.role === 'master';
+            const canDel = (isMaster || currentUser.role === 'accountant');
 
             ledgerBody.innerHTML = filtered.map(t => {
                 const u = db.users.find(x => x.userId === t.userId);
@@ -1999,6 +2680,14 @@
                 const instBadge = (t.installmentLabel && t.installmentLabel !== '-')
                     ? `<span class="bg-amber-50 text-amber-800 border border-amber-200/80 font-bold px-2 py-0.5 rounded-full text-[11px] font-mono-num">EMI ${escapeHtml(t.installmentLabel)}</span>`
                     : `<span class="text-slate-400">-</span>`;
+
+                const actionButtons = [];
+                if (isMaster) {
+                    actionButtons.push(`<button onclick="openEditTxnModal('${escapeHtml(t.id)}')" class="text-indigo-700 hover:text-indigo-900 hover:underline text-xs font-bold">Edit</button>`);
+                }
+                if (canDel) {
+                    actionButtons.push(`<button onclick="deleteTransaction('${escapeHtml(t.id)}')" class="text-rose-600 hover:text-rose-800 hover:underline text-xs font-bold">Delete</button>`);
+                }
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
@@ -2011,8 +2700,8 @@
                         <td class="px-4 py-3 font-mono-num font-semibold text-amber-600 text-right">₹${i.toLocaleString()}</td>
                         <td class="px-4 py-3 font-mono-num font-bold text-slate-900 text-right">₹${tot.toLocaleString()}</td>
                         <td class="px-4 py-3 text-slate-500 text-xs">${escapeHtml(t.notes || '-')}</td>
-                        <td class="px-4 py-3 text-center">
-                            ${canDel ? `<button onclick="deleteTransaction('${escapeHtml(t.id)}')" class="text-rose-600 hover:text-rose-800 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-slate-300">-</span>'}
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            ${actionButtons.length ? `<div class="inline-flex items-center gap-2.5">${actionButtons.join('')}</div>` : '<span class="text-slate-300">-</span>'}
                         </td>
                     </tr>
                 `;
@@ -2169,6 +2858,15 @@
                 onDepositMemberOrTypeChange();
             }
 
+            const mLoanUserSelect = document.getElementById('mLoanUserId');
+            if (mLoanUserSelect) {
+                const prevLoanUser = mLoanUserSelect.value;
+                mLoanUserSelect.innerHTML = visibleUsers.map(u => `<option value="${escapeHtml(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.userId)})</option>`).join('');
+                if (prevLoanUser && visibleUsers.some(u => u.userId === prevLoanUser)) {
+                    mLoanUserSelect.value = prevLoanUser;
+                }
+            }
+
             // Render All Members Total Deposit Summary
             const allMembersDepositBody = document.getElementById('allMembersDepositBody');
             if (allMembersDepositBody) {
@@ -2206,7 +2904,7 @@
             if (activeLoansBody) {
                 const approvedLoans = visibleLoans.filter(l => l.status.includes('Approved'));
                 if (approvedLoans.length === 0) {
-                    activeLoansBody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400 text-xs">No approved loans disbursed yet.</td></tr>`;
+                    activeLoansBody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400 text-xs">No approved loans disbursed yet.</td></tr>`;
                 } else {
                     activeLoansBody.innerHTML = approvedLoans.map(l => {
                         const st = getLoanRepaymentStats(l);
@@ -2223,6 +2921,9 @@
                                 <td class="px-3.5 py-3 text-center"><span class="bg-purple-50 text-purple-900 border border-purple-200/80 font-mono-num font-bold px-2.5 py-0.5 rounded-full text-xs">${escapeHtml(st.installmentStatus)}</span></td>
                                 <td class="px-3.5 py-3 font-mono-num font-bold text-emerald-700 text-right">₹${st.totalPaid.toLocaleString()}</td>
                                 <td class="px-3.5 py-3 font-mono-num font-extrabold text-rose-700 text-right">₹${st.remainingBalance.toLocaleString()}</td>
+                                <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                                    <button onclick="openLoanLedgerModal('${escapeHtml(l.id)}')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">View Ledger</button>
+                                </td>
                             </tr>
                         `;
                     }).join('');
@@ -2257,6 +2958,7 @@
 
                         if (role === 'master') {
                             actions += `<div class="mt-1 flex items-center gap-2">
+                                <button onclick="openEditLoanModal('${escapeHtml(l.id)}')" class="text-[11px] text-indigo-700 font-semibold hover:underline">Edit</button>
                                 <button onclick="updateLoanStage('${escapeHtml(l.id)}', 'Approved (Master Override)', 'Master Direct Approval')" class="text-[11px] text-emerald-700 font-semibold hover:underline">Master Approve</button>
                                 <button onclick="deleteLoan('${escapeHtml(l.id)}')" class="text-[11px] text-rose-600 font-semibold hover:underline">Delete</button>
                             </div>`;
@@ -2290,7 +2992,7 @@
             // Bank Interest Table
             const bankBody = document.getElementById('bankInterestTableBody');
             if (bankBody) {
-                const items = db.bankInterests || [];
+                const items = [...(db.bankInterests || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 if (items.length === 0) {
                     bankBody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400 text-xs">No bank interest entries yet.</td></tr>`;
                 } else {
@@ -2299,7 +3001,12 @@
                             <td class="px-4 py-2.5 font-mono-num text-xs text-slate-600">${escapeHtml(formatDateDDMMYYYY(b.date))}</td>
                             <td class="px-4 py-2.5 font-mono-num font-bold text-blue-700">₹${Math.round(b.amount).toLocaleString()}</td>
                             <td class="px-4 py-2.5 text-xs text-slate-700">${escapeHtml(b.notes)}</td>
-                            <td class="px-4 py-2.5"><button onclick="deleteBankInterest('${escapeHtml(b.id)}')" class="text-rose-600 text-xs font-bold hover:underline">Delete</button></td>
+                            <td class="px-4 py-2.5 whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2.5">
+                                    <button onclick="openEditBankIntModal('${escapeHtml(b.id)}')" class="text-indigo-700 text-xs font-bold hover:underline">Edit</button>
+                                    <button onclick="deleteBankInterest('${escapeHtml(b.id)}')" class="text-rose-600 text-xs font-bold hover:underline">Delete</button>
+                                </div>
+                            </td>
                         </tr>
                     `).join('');
                 }
@@ -2316,6 +3023,10 @@
                 closeProfileModal();
                 closeConfirmModal();
                 closeResetPassModal();
+                closeEditTxnModal();
+                closeEditBankIntModal();
+                closeEditLoanModal();
+                closeLoanLedgerModal();
             }
         });
 
