@@ -1,5 +1,7 @@
+index.html
+100%
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,6 +78,29 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Enforce dd-mm-yyyy display on native date inputs across all browsers */
+        .date-ddmmyyyy-native {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            z-index: 2;
+        }
+        .date-ddmmyyyy-native::-webkit-calendar-picker-indicator {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-900 selection:bg-purple-100 selection:text-purple-900">
@@ -1542,25 +1567,160 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function formatDateDDMMYYYY(dateStr) {
-            if (!dateStr) return '-';
+        function parseDateParts(dateStr) {
+            if (!dateStr) return null;
             const s = String(dateStr).trim();
-            if (/^\d{2}-\d{2}-\d{4}$/.test(s)) return s;
-            const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (!s) return null;
+
+            // YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD (with optional ISO time suffix)
+            const isoMatch = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|T|\s)/);
             if (isoMatch) {
                 const yyyy = isoMatch[1];
-                const mm = isoMatch[2].padStart(2, '0');
-                const dd = isoMatch[3].padStart(2, '0');
-                return `${dd}-${mm}-${yyyy}`;
+                const mm = parseInt(isoMatch[2], 10);
+                const dd = parseInt(isoMatch[3], 10);
+                if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+                    return { dd: String(dd).padStart(2, '0'), mm: String(mm).padStart(2, '0'), yyyy };
+                }
             }
+
+            // DD-MM-YYYY, D-M-YYYY, DD/MM/YYYY, DD.MM.YYYY (2- or 4-digit year)
+            const dmyMatch = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/);
+            if (dmyMatch) {
+                let dd = parseInt(dmyMatch[1], 10);
+                let mm = parseInt(dmyMatch[2], 10);
+                let yr = dmyMatch[3];
+                if (yr.length === 2) {
+                    const yNum = parseInt(yr, 10);
+                    yr = String(yNum >= 70 ? 1900 + yNum : 2000 + yNum);
+                }
+                // Gracefully swap only if clearly MM/DD/YYYY (second part > 12)
+                if (mm > 12 && dd >= 1 && dd <= 12 && mm <= 31) {
+                    const tmp = dd;
+                    dd = mm;
+                    mm = tmp;
+                }
+                if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+                    return { dd: String(dd).padStart(2, '0'), mm: String(mm).padStart(2, '0'), yyyy: yr };
+                }
+            }
+
+            // Fallback for named-month strings like "10 Jan 2025" or "Jan 10, 2025"
             const parsed = new Date(s);
             if (!isNaN(parsed.getTime())) {
-                const dd = String(parsed.getDate()).padStart(2, '0');
-                const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-                const yyyy = parsed.getFullYear();
-                return `${dd}-${mm}-${yyyy}`;
+                return {
+                    dd: String(parsed.getDate()).padStart(2, '0'),
+                    mm: String(parsed.getMonth() + 1).padStart(2, '0'),
+                    yyyy: String(parsed.getFullYear())
+                };
             }
-            return s;
+            return null;
+        }
+
+        function toISODate(dateStr) {
+            const parts = parseDateParts(dateStr);
+            if (!parts) return '';
+            return `${parts.yyyy}-${parts.mm}-${parts.dd}`;
+        }
+
+        function compareDateStrings(a, b) {
+            const ka = toISODate(a) || String(a || '');
+            const kb = toISODate(b) || String(b || '');
+            return ka.localeCompare(kb);
+        }
+
+        function formatDateDDMMYYYY(dateStr) {
+            if (!dateStr) return '-';
+            const parts = parseDateParts(dateStr);
+            if (!parts) return String(dateStr).trim() || '-';
+            return `${parts.dd}-${parts.mm}-${parts.yyyy}`;
+        }
+
+        function syncDateInputDisplay(input) {
+            if (input && typeof input._syncDateDisplay === 'function') {
+                input._syncDateDisplay();
+            }
+        }
+
+        function syncAllDateInputDisplays() {
+            document.querySelectorAll('input[type="date"]').forEach(syncDateInputDisplay);
+        }
+
+        function initDateInputsDDMMYYYY() {
+            const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (input.dataset.ddmmyyyyInit === '1') {
+                    syncDateInputDisplay(input);
+                    return;
+                }
+                input.dataset.ddmmyyyyInit = '1';
+                input.setAttribute('lang', 'en-IN');
+
+                const wrapper = document.createElement('div');
+                const origClasses = input.className.split(/\s+/).filter(Boolean);
+                const focusClasses = origClasses
+                    .filter(c => c.startsWith('focus:'))
+                    .map(c => c.replace(/^focus:/, 'focus-within:'));
+                const baseClasses = origClasses.filter(c => !c.startsWith('focus:'));
+
+                wrapper.className = [
+                    'date-ddmmyyyy-wrap',
+                    'relative flex items-center justify-between gap-2 cursor-pointer',
+                    ...baseClasses,
+                    ...focusClasses
+                ].join(' ');
+
+                const display = document.createElement('span');
+                display.className = 'date-ddmmyyyy-display truncate pointer-events-none select-none';
+
+                const iconWrap = document.createElement('span');
+                iconWrap.className = 'pointer-events-none select-none text-slate-400 shrink-0 flex items-center';
+                iconWrap.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
+
+                input.className = 'date-ddmmyyyy-native';
+
+                input.parentNode.insertBefore(wrapper, input);
+                wrapper.appendChild(display);
+                wrapper.appendChild(iconWrap);
+                wrapper.appendChild(input);
+
+                const sync = () => {
+                    const raw = valueDesc ? valueDesc.get.call(input) : input.value;
+                    if (raw) {
+                        display.textContent = formatDateDDMMYYYY(raw);
+                        display.classList.remove('text-slate-400');
+                    } else {
+                        display.textContent = 'dd-mm-yyyy';
+                        display.classList.add('text-slate-400');
+                    }
+                };
+
+                input._syncDateDisplay = sync;
+
+                if (valueDesc && valueDesc.set && valueDesc.get) {
+                    Object.defineProperty(input, 'value', {
+                        configurable: true,
+                        get() {
+                            return valueDesc.get.call(this);
+                        },
+                        set(v) {
+                            const str = v == null ? '' : String(v).trim();
+                            const iso = str ? (toISODate(str) || str) : '';
+                            valueDesc.set.call(this, iso);
+                            sync();
+                        }
+                    });
+                }
+
+                input.addEventListener('input', sync);
+                input.addEventListener('change', sync);
+                input.addEventListener('click', () => {
+                    try {
+                        if (typeof input.showPicker === 'function') input.showPicker();
+                    } catch (_) {}
+                });
+
+                sync();
+            });
         }
 
         function getInitials(name) {
@@ -1962,7 +2122,13 @@
             syncFromCloud(false);
         }, 8000);
 
+        initDateInputsDDMMYYYY();
+        document.addEventListener('reset', () => {
+            setTimeout(syncAllDateInputDisplays, 0);
+        });
+
         window.addEventListener('load', async () => {
+            initDateInputsDDMMYYYY();
             const savedUrl = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
             const fbInput = document.getElementById('firebaseUrlInput');
             if (fbInput) fbInput.value = savedUrl;
@@ -2281,6 +2447,7 @@
             if (bankIntDate && !bankIntDate.value) bankIntDate.value = today;
             const mLoanDate = document.getElementById('mLoanDate');
             if (mLoanDate && !mLoanDate.value) mLoanDate.value = today;
+            syncAllDateInputDisplays();
 
             const rateInput = document.getElementById('masterRateInput');
             if (rateInput) rateInput.value = db.settings?.interestRate ?? 3;
@@ -2379,7 +2546,7 @@
                 .filter(t => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'))
                 .slice()
                 .sort((a, b) => {
-                    const d = String(a.date || '').localeCompare(String(b.date || ''));
+                    const d = compareDateStrings(a.date, b.date);
                     if (d !== 0) return d;
                     return String(a.id || '').localeCompare(String(b.id || ''));
                 });
@@ -3111,7 +3278,7 @@
                 const list = (approvalFilterMode === 'pending' ? pendingAll : allReqs).slice().sort((a, b) => {
                     if (a.status === 'Pending' && b.status !== 'Pending') return -1;
                     if (a.status !== 'Pending' && b.status === 'Pending') return 1;
-                    return String(b.date || '').localeCompare(String(a.date || ''));
+                    return compareDateStrings(b.date, a.date);
                 });
 
                 if (list.length === 0) {
@@ -3182,7 +3349,7 @@
                     const sortedMy = myRequests.slice().sort((a, b) => {
                         if (a.status === 'Pending' && b.status !== 'Pending') return -1;
                         if (a.status !== 'Pending' && b.status === 'Pending') return 1;
-                        return String(b.date || '').localeCompare(String(a.date || ''));
+                        return compareDateStrings(b.date, a.date);
                     });
 
                     if (sortedMy.length === 0) {
@@ -3555,7 +3722,7 @@
             const loanTxns = db.transactions
                 .filter(t => t.loanId === loan.id && (t.type === 'Loan EMI' || t.type === 'Lump Sum Loan Repayment'))
                 .slice()
-                .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+                .sort((a, b) => compareDateStrings(a.date, b.date));
 
             loanTxns.forEach(t => {
                 const tot = Math.round((Number(t.principal) || 0) + (Number(t.interest) || 0));
@@ -3580,7 +3747,7 @@
                 }
             });
 
-            rows.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+            rows.sort((a, b) => compareDateStrings(a.date, b.date));
 
             let cumulative = 0;
             let sumDisbursed = 0;
@@ -3878,7 +4045,7 @@
             if (!ledgerBody || !currentUser) return;
 
             const allTxns = getVisibleTransactions().slice().sort((a, b) => {
-                const d = String(b.date || '').localeCompare(String(a.date || ''));
+                const d = compareDateStrings(b.date, a.date);
                 if (d !== 0) return d;
                 return String(b.id || '').localeCompare(String(a.id || ''));
             });
@@ -3893,6 +4060,7 @@
                 const uName = u ? u.name : '';
                 const haystack = [
                     formatDateDDMMYYYY(t.date),
+                    toISODate(t.date),
                     t.date,
                     t.userId,
                     uName,
@@ -4248,7 +4416,7 @@
             // Bank interest table
             const bankBody = document.getElementById('bankInterestTableBody');
             if (bankBody) {
-                const bankList = (db.bankInterests || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                const bankList = (db.bankInterests || []).slice().sort((a, b) => compareDateStrings(b.date, a.date));
                 if (bankList.length === 0) {
                     bankBody.innerHTML = '<tr><td colspan="4" class="px-4 py-5 text-center text-slate-400 text-xs">No bank interest entries yet.</td></tr>';
                 } else {
@@ -4274,3 +4442,4 @@
     </script>
 </body>
 </html>
+Displaying index.html.
