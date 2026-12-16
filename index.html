@@ -1315,6 +1315,13 @@
         let currentUser = null;
         let activeTabId = 'tabHome';
         let pendingConfirmCallback = null;
+        let dbVersion = 0;
+        let isSaving = false;
+        let pendingSave = false;
+        let isSyncing = false;
+        let deferredCloudSync = false;
+        let deferredSyncTimer = null;
+        let hasUnsyncedLocalChanges = false;
 
         const defaultDB = {
             settings: {
@@ -1474,6 +1481,41 @@
         }
 
         // ==================== DATABASE & FIREBASE SYNC ====================
+        function stableStringify(value) {
+            if (value === null || typeof value !== 'object') return JSON.stringify(value);
+            if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+            const keys = Object.keys(value).filter(k => value[k] !== undefined).sort();
+            return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
+        }
+
+        function isUserEditing() {
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
+                return true;
+            }
+            const editModals = ['profileModal', 'editTxnModal', 'editBankIntModal', 'editLoanModal', 'resetPassModal'];
+            return editModals.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+        }
+
+        function syncSelectOptions(selectEl, options) {
+            if (!selectEl) return false;
+            const prevVal = selectEl.value;
+            const signature = options.map(o => `${o.value}\u0000${o.label}`).join('\u0001');
+            if (selectEl.dataset.optSig === signature) {
+                return false;
+            }
+            selectEl.innerHTML = options.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+            selectEl.dataset.optSig = signature;
+            if (prevVal && options.some(o => String(o.value) === String(prevVal))) {
+                selectEl.value = prevVal;
+                return false;
+            }
+            return true;
+        }
+
         function getFirebaseEndpoint() {
             let url = localStorage.getItem(FIREBASE_URL_KEY) || DEFAULT_FIREBASE_URL;
             if (!url) return null;
@@ -1510,7 +1552,55 @@
             return normalizeDB(defaultDB);
         }
 
-        async function syncFromCloud() {
+        async function pushDBToCloud() {
+            const endpoint = getFirebaseEndpoint();
+            if (!endpoint) {
+                hasUnsyncedLocalChanges = false;
+                return;
+            }
+            if (isSaving) {
+                pendingSave = true;
+                return;
+            }
+            isSaving = true;
+            pendingSave = false;
+            const pushedVersion = dbVersion;
+            const payload = JSON.stringify(normalizeDB(db));
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: payload
+                });
+                if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+                if (pushedVersion === dbVersion) {
+                    hasUnsyncedLocalChanges = false;
+                }
+                const badge = document.getElementById('cloudStatusBadge');
+                if (badge) {
+                    badge.innerText = "Cloud Synced Live";
+                    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                }
+            } catch (e) {
+                console.warn('Cloud sync failed; saved locally only:', e);
+                const badge = document.getElementById('cloudStatusBadge');
+                if (badge) {
+                    badge.innerText = "Cloud Offline (Local)";
+                    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+                }
+            } finally {
+                isSaving = false;
+                if (pendingSave || pushedVersion !== dbVersion) {
+                    pendingSave = false;
+                    pushDBToCloud();
+                } else if (deferredCloudSync && !isUserEditing()) {
+                    deferredCloudSync = false;
+                    syncFromCloud(false);
+                }
+            }
+        }
+
+        async function syncFromCloud(force = false) {
             const endpoint = getFirebaseEndpoint();
             const badge = document.getElementById('cloudStatusBadge');
             if (!endpoint) {
@@ -1520,17 +1610,58 @@
                 }
                 return;
             }
+
+            if (isSyncing) return;
+
+            // Never pull stale cloud data while saving or when local changes have not uploaded yet
+            if (!force && (isSaving || hasUnsyncedLocalChanges)) {
+                if (!isSaving && hasUnsyncedLocalChanges) {
+                    pushDBToCloud();
+                }
+                return;
+            }
+
+            // Defer background sync while the user is actively typing or editing in a modal
+            if (!force && isUserEditing()) {
+                deferredCloudSync = true;
+                return;
+            }
+
+            isSyncing = true;
+            const startVersion = dbVersion;
             try {
                 const res = await fetch(endpoint);
                 if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
                 const cloudData = await res.json();
+
+                // Discard stale response if a local edit occurred while the request was in flight
+                if (startVersion !== dbVersion || isSaving || (!force && hasUnsyncedLocalChanges)) {
+                    return;
+                }
+
+                // If the user started typing while the request was in flight, wait until they finish
+                if (!force && isUserEditing()) {
+                    deferredCloudSync = true;
+                    return;
+                }
+
                 if (cloudData && Array.isArray(cloudData.users)) {
-                    db = normalizeDB(cloudData);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-                    if (currentUser) {
-                        const fresh = db.users.find(u => String(u.userId).toLowerCase() === String(currentUser.userId).toLowerCase());
-                        if (fresh) currentUser = fresh;
-                        renderAll();
+                    const normalizedCloud = normalizeDB(cloudData);
+                    const cloudSig = stableStringify(normalizedCloud);
+                    const currentSig = stableStringify(normalizeDB(db));
+
+                    // Only replace local state and re-render if cloud data actually changed
+                    if (cloudSig !== currentSig) {
+                        db = normalizedCloud;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizedCloud));
+                        if (currentUser) {
+                            const fresh = db.users.find(u => String(u.userId).toLowerCase() === String(currentUser.userId).toLowerCase());
+                            if (fresh) {
+                                currentUser = fresh;
+                                updateNavUserBadge();
+                            }
+                            renderAll();
+                        }
                     }
                 }
                 if (badge) {
@@ -1543,47 +1674,35 @@
                     badge.innerText = "Cloud Offline (Local)";
                     badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
                 }
+            } finally {
+                isSyncing = false;
             }
         }
 
-        async function saveDB(msg = 'Auto-Saved') {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        function saveDB(msg = 'Auto-Saved') {
+            dbVersion++;
+            const normalized = normalizeDB(db);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+            hasUnsyncedLocalChanges = true;
+
             const statusEl = document.getElementById('autoSaveStatus');
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             if (statusEl) statusEl.innerText = `${msg} • ${now}`;
 
-            const endpoint = getFirebaseEndpoint();
-            if (endpoint) {
-                try {
-                    const res = await fetch(endpoint, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(normalizeDB(db))
-                    });
-                    if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
-                    const badge = document.getElementById('cloudStatusBadge');
-                    if (badge) {
-                        badge.innerText = "Cloud Synced Live";
-                        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-                    }
-                } catch (e) {
-                    console.warn('Cloud sync failed; saved locally only:', e);
-                    const badge = document.getElementById('cloudStatusBadge');
-                    if (badge) {
-                        badge.innerText = "Cloud Offline (Local)";
-                        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
-                    }
-                }
-            }
+            // Render immediately so the UI does not unexpectedly jump after network latency
             if (currentUser) renderAll();
+
+            // Push changes to Firebase asynchronously
+            pushDBToCloud();
         }
 
         function saveFirebaseConfig() {
             const val = (document.getElementById('firebaseUrlInput')?.value || '').trim();
             if (!val) {
                 localStorage.removeItem(FIREBASE_URL_KEY);
+                hasUnsyncedLocalChanges = false;
                 showToast('Cloud Sync URL removed. Running in Local Mode.', 'info');
-                syncFromCloud();
+                syncFromCloud(true);
                 return;
             }
             localStorage.setItem(FIREBASE_URL_KEY, val);
@@ -1909,6 +2028,7 @@
 
             switchTab(activeTabId || 'tabHome', false);
             renderAll();
+            onDepositMemberOrTypeChange();
             runFullCalculator();
             if (window.lucide) lucide.createIcons();
         }
@@ -2179,14 +2299,16 @@
             } else {
                 const memberApprovedLoans = getVisibleLoans().filter(l => l.userId === uid && l.status.includes('Approved'));
                 loanSelectWrapper.classList.remove('hidden');
+                const loanOpts = memberApprovedLoans.length === 0
+                    ? [{ value: '', label: 'No Approved Loan Found' }]
+                    : memberApprovedLoans.map(l => ({ value: l.id, label: `${l.id} - ₹${Math.round(l.principal).toLocaleString()} (${l.months}m)` }));
+                syncSelectOptions(loanSelect, loanOpts);
                 if (memberApprovedLoans.length === 0) {
-                    loanSelect.innerHTML = `<option value="">No Approved Loan Found</option>`;
                     document.getElementById('depPrincipal').value = '';
                     document.getElementById('depInterest').value = 0;
                     document.getElementById('depNotes').value = '';
                     previewLumpSumAdjustment();
                 } else {
-                    loanSelect.innerHTML = memberApprovedLoans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.id)} - ₹${Math.round(l.principal).toLocaleString()} (${l.months}m)</option>`).join('');
                     fillLoanEmiDetails();
                 }
             }
@@ -2951,6 +3073,15 @@
             const userBody = document.getElementById('userTableBody');
             if (!userBody || !currentUser) return;
 
+            const activeEl = document.activeElement;
+            let focusTarget = null;
+            if (activeEl && userBody.contains(activeEl) && activeEl.dataset.uid && activeEl.dataset.userField) {
+                focusTarget = {
+                    uid: activeEl.dataset.uid,
+                    field: activeEl.dataset.userField
+                };
+            }
+
             const isMaster = currentUser.role === 'master';
             const visibleUsers = getVisibleUsers();
             const query = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
@@ -2988,7 +3119,7 @@
                         <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(u.sex || '-')}</td>
                         <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(u.office || '-')}</td>
                         <td class="px-4 py-3">
-                            <select onchange="changeUserRole('${escapeHtml(u.userId)}', this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white outline-none" ${isTargetMaster && !isMaster ? 'disabled' : ''}>
+                            <select data-uid="${escapeHtml(u.userId)}" data-user-field="role" onchange="changeUserRole('${escapeHtml(u.userId)}', this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white outline-none" ${isTargetMaster && !isMaster ? 'disabled' : ''}>
                                 <option value="member" ${u.role === 'member' ? 'selected' : ''}>Member</option>
                                 <option value="accountant" ${u.role === 'accountant' ? 'selected' : ''}>Accountant</option>
                                 <option value="vice_chairman" ${u.role === 'vice_chairman' ? 'selected' : ''}>Vice Chairman</option>
@@ -2997,7 +3128,7 @@
                             </select>
                         </td>
                         <td class="px-4 py-3">
-                            <input type="number" step="1" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${escapeHtml(u.userId)}', this.value)" class="w-24 px-2 py-1 border border-slate-200 rounded-lg text-xs font-mono-num bg-white outline-none">
+                            <input type="number" step="1" data-uid="${escapeHtml(u.userId)}" data-user-field="monthly" value="${Math.round(u.monthlyContribution || 1000)}" onchange="changeUserMonthly('${escapeHtml(u.userId)}', this.value)" class="w-24 px-2 py-1 border border-slate-200 rounded-lg text-xs font-mono-num bg-white outline-none">
                         </td>
                         <td class="px-4 py-3 whitespace-nowrap">
                             ${isMaster ? `
@@ -3011,6 +3142,12 @@
                     </tr>
                 `;
             }).join('');
+
+            if (focusTarget) {
+                const escapedUid = (window.CSS && CSS.escape) ? CSS.escape(focusTarget.uid) : focusTarget.uid.replace(/"/g, '\\"');
+                const nextEl = userBody.querySelector(`[data-uid="${escapedUid}"][data-user-field="${focusTarget.field}"]`);
+                if (nextEl) nextEl.focus();
+            }
         }
 
         function renderAll() {
@@ -3091,21 +3228,29 @@
 
             const depSelect = document.getElementById('depUserId');
             if (depSelect) {
-                const prevVal = depSelect.value;
-                depSelect.innerHTML = visibleUsers.map(u => `<option value="${escapeHtml(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.userId)})</option>`).join('');
-                if (prevVal && visibleUsers.some(u => u.userId === prevVal)) {
-                    depSelect.value = prevVal;
+                const userOpts = visibleUsers.map(u => ({ value: u.userId, label: `${u.name} (${u.userId})` }));
+                const selectionReset = syncSelectOptions(depSelect, userOpts);
+                if (selectionReset) {
+                    onDepositMemberOrTypeChange();
+                } else {
+                    const depType = document.getElementById('depType')?.value;
+                    const depLoanSelect = document.getElementById('depLoanId');
+                    if (depType && depType !== 'Monthly Contribution' && depLoanSelect) {
+                        const memberApprovedLoans = getVisibleLoans().filter(l => l.userId === depSelect.value && l.status.includes('Approved'));
+                        const loanOpts = memberApprovedLoans.length === 0
+                            ? [{ value: '', label: 'No Approved Loan Found' }]
+                            : memberApprovedLoans.map(l => ({ value: l.id, label: `${l.id} - ₹${Math.round(l.principal).toLocaleString()} (${l.months}m)` }));
+                        if (syncSelectOptions(depLoanSelect, loanOpts)) {
+                            fillLoanEmiDetails();
+                        }
+                    }
                 }
-                onDepositMemberOrTypeChange();
             }
 
             const mLoanUserSelect = document.getElementById('mLoanUserId');
             if (mLoanUserSelect) {
-                const prevLoanUser = mLoanUserSelect.value;
-                mLoanUserSelect.innerHTML = visibleUsers.map(u => `<option value="${escapeHtml(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.userId)})</option>`).join('');
-                if (prevLoanUser && visibleUsers.some(u => u.userId === prevLoanUser)) {
-                    mLoanUserSelect.value = prevLoanUser;
-                }
+                const userOpts = visibleUsers.map(u => ({ value: u.userId, label: `${u.name} (${u.userId})` }));
+                syncSelectOptions(mLoanUserSelect, userOpts);
             }
 
             // Render All Members Total Deposit Summary
@@ -3260,7 +3405,18 @@
         }
 
         // ==================== INITIALIZATION ====================
-        setInterval(syncFromCloud, 8000);
+        setInterval(() => syncFromCloud(false), 8000);
+
+        document.addEventListener('focusout', () => {
+            if (!deferredCloudSync) return;
+            clearTimeout(deferredSyncTimer);
+            deferredSyncTimer = setTimeout(() => {
+                if (deferredCloudSync && !isUserEditing() && !isSaving) {
+                    deferredCloudSync = false;
+                    syncFromCloud(false);
+                }
+            }, 500);
+        });
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
@@ -3281,7 +3437,7 @@
             const fbInput = document.getElementById('firebaseUrlInput');
             if (fbInput) fbInput.value = savedUrl;
 
-            await syncFromCloud();
+            await syncFromCloud(true);
 
             const savedUserId = localStorage.getItem(ACTIVE_USER_KEY);
             if (savedUserId) {
