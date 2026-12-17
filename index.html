@@ -236,6 +236,9 @@
                     <!-- Dynamic Pending Payment Approval Banner -->
                     <div id="homePendingBanner" class="hidden"></div>
 
+                    <!-- Dynamic Pending Loan Approval Banner -->
+                    <div id="homePendingLoanBanner" class="hidden"></div>
+
                     <!-- 1. SOCIETY FINANCIAL CORPUS HERO STRIP -->
                     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
                         <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
@@ -783,10 +786,16 @@
                     </div>
 
                     <!-- Loan Approval Pipeline -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-4 sm:p-5 border-b border-slate-100">
-                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Loan Approval Pipeline</h3>
-                            <p class="text-xs text-slate-500">Accountant ➔ Vice Chairman ➔ Chairman approval workflow.</p>
+                    <div id="loanApprovalPipelineCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div id="loanApprovalPipelineHeader" class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                    <span>Loan Approval Pipeline</span>
+                                    <span id="pendingLoanCountBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold font-mono-num">0</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Accountant ➔ Vice Chairman ➔ Chairman approval workflow.</p>
+                            </div>
+                            <span id="loanPipelineStatusPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">0 Pending</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1075,7 +1084,8 @@
                 </button>
 
                 <button id="tabBtn-tabLoans" onclick="switchTab('tabLoans', true)"
-                    class="tab-btn flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-0.5 sm:px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
+                    class="tab-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-0.5 sm:px-1.5 rounded-xl transition-all duration-200 active:scale-95 text-black">
+                    <span id="dockLoansBadge" class="hidden absolute top-1 right-0.5 sm:right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold font-mono-num flex items-center justify-center leading-none shadow-sm">0</span>
                     <i data-lucide="briefcase" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     <span class="text-[9px] sm:text-[11px] font-semibold mt-1 leading-tight text-center truncate max-w-full">Loans</span>
                 </button>
@@ -3396,6 +3406,109 @@
             }
         }
 
+
+        function getActionablePendingLoans(visibleLoans, role) {
+            return visibleLoans.filter(l => {
+                const st = String(l.status || '');
+                if (role === 'master') return st.startsWith('Pending');
+                if (role === 'accountant') return st === 'Pending Accountant';
+                if (role === 'vice_chairman') return st === 'Pending Vice Chairman';
+                if (role === 'chairman') return st === 'Pending Chairman';
+                return false;
+            });
+        }
+
+        function renderLoanNotifications() {
+            if (!currentUser) return;
+            const role = currentUser.role;
+            const visibleLoans = getVisibleLoans();
+            const actionableLoans = getActionablePendingLoans(visibleLoans, role);
+            const myPendingLoans = visibleLoans.filter(l => l.userId === currentUser.userId && String(l.status || '').startsWith('Pending'));
+            const isApproverAction = actionableLoans.length > 0;
+
+            // 1. Bottom dock Loans badge
+            const dockLoansBadge = document.getElementById('dockLoansBadge');
+            if (dockLoansBadge) {
+                const count = isApproverAction ? actionableLoans.length : myPendingLoans.length;
+                if (count > 0) {
+                    dockLoansBadge.innerText = count > 99 ? '99+' : String(count);
+                    dockLoansBadge.classList.remove('hidden', 'bg-rose-600', 'bg-amber-600');
+                    dockLoansBadge.classList.add(isApproverAction ? 'bg-rose-600' : 'bg-amber-600');
+                } else {
+                    dockLoansBadge.classList.add('hidden');
+                }
+            }
+
+            // 2. Home Tab quick actionable loan banner
+            const homeLoanBanner = document.getElementById('homePendingLoanBanner');
+            if (homeLoanBanner) {
+                if (isApproverAction) {
+                    const roleStageLabel = role === 'master'
+                        ? 'approval'
+                        : `${getRoleLabel(role).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())} approval`;
+                    homeLoanBanner.className = 'bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm';
+                    homeLoanBanner.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-950">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0 font-bold font-mono-num">${actionableLoans.length}</span>
+                            <span><b>${actionableLoans.length} loan application${actionableLoans.length > 1 ? 's' : ''}</b> awaiting ${escapeHtml(roleStageLabel)} in the Loan Approval Pipeline.</span>
+                        </div>
+                        <button type="button" onclick="switchTab('tabLoans', true)" class="px-3.5 py-1.5 rounded-xl bg-purple-800 hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm">
+                            Review Loans
+                        </button>
+                    `;
+                } else if (myPendingLoans.length > 0) {
+                    homeLoanBanner.className = 'bg-purple-50 border border-purple-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm';
+                    homeLoanBanner.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-purple-950">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 border border-purple-200 text-purple-800 flex items-center justify-center shrink-0 font-bold font-mono-num">${myPendingLoans.length}</span>
+                            <span>You have <b>${myPendingLoans.length} pending loan application${myPendingLoans.length > 1 ? 's' : ''}</b> waiting for approval.</span>
+                        </div>
+                        <button type="button" onclick="switchTab('tabLoans', true)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition">
+                            View Status
+                        </button>
+                    `;
+                } else {
+                    homeLoanBanner.className = 'hidden';
+                    homeLoanBanner.innerHTML = '';
+                }
+            }
+
+            // 3. Loan Approval Pipeline section header badge & highlight
+            const pipelineBadge = document.getElementById('pendingLoanCountBadge');
+            const pipelinePill = document.getElementById('loanPipelineStatusPill');
+            const pipelineCard = document.getElementById('loanApprovalPipelineCard');
+            const pipelineHeader = document.getElementById('loanApprovalPipelineHeader');
+
+            if (pipelineBadge) {
+                if (isApproverAction) {
+                    pipelineBadge.innerText = String(actionableLoans.length);
+                    pipelineBadge.classList.remove('hidden');
+                } else {
+                    pipelineBadge.classList.add('hidden');
+                }
+            }
+
+            if (pipelinePill) {
+                if (isApproverAction) {
+                    pipelinePill.innerText = `${actionableLoans.length} Awaiting Your Action`;
+                    pipelinePill.classList.remove('hidden');
+                } else if (myPendingLoans.length > 0) {
+                    pipelinePill.innerText = `${myPendingLoans.length} Pending`;
+                    pipelinePill.classList.remove('hidden');
+                } else {
+                    pipelinePill.classList.add('hidden');
+                }
+            }
+
+            if (pipelineCard && pipelineHeader) {
+                pipelineCard.classList.toggle('border-amber-200/90', isApproverAction);
+                pipelineCard.classList.toggle('border-slate-200/80', !isApproverAction);
+                pipelineHeader.classList.toggle('bg-amber-50/40', isApproverAction);
+                pipelineHeader.classList.toggle('border-amber-100', isApproverAction);
+                pipelineHeader.classList.toggle('border-slate-100', !isApproverAction);
+            }
+        }
+
         // ==================== MASTER EDIT TRANSACTION MODAL ====================
         function openEditTxnModal(id) {
             if (!currentUser || currentUser.role !== 'master') return;
@@ -4309,9 +4422,10 @@
                 setText('allMembersDepositGrandTotal', formatINR(grandTotal));
             }
 
-            // Ledger & deposit requests
+            // Ledger, deposit requests & loan notifications
             renderLedgerTable();
             renderDepositRequests();
+            renderLoanNotifications();
 
             // Active loans recovery summary
             const activeLoansBody = document.getElementById('activeLoansSummaryBody');
@@ -4440,4 +4554,3 @@
     </script>
 </body>
 </html>
-Displaying index.html.
