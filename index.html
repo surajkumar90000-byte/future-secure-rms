@@ -1,3 +1,5 @@
+index-v8.html
+100%
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -239,6 +241,9 @@
                     <!-- Dynamic Pending Loan Approval Banner -->
                     <div id="homePendingLoanBanner" class="hidden"></div>
 
+                    <!-- Dynamic Pending Exit Request Banner -->
+                    <div id="homePendingExitBanner" class="hidden"></div>
+
                     <!-- 1. SOCIETY FINANCIAL CORPUS HERO STRIP -->
                     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
                         <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
@@ -357,6 +362,70 @@
                             </div>
                         </div>
                     </section>
+
+                    <!-- 3. QUICK ACTION: REQUEST SOCIETY EXIT BUTTON (Active Non-Master Members) -->
+                    <div id="homeRequestExitCard" class="hidden bg-white rounded-2xl border border-rose-200/80 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/70 flex items-center justify-center shrink-0">
+                                <i data-lucide="user-minus" class="w-5 h-5"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">Society Membership Exit</h3>
+                                <p id="homeRequestExitSub" class="text-xs text-slate-500 mt-0.5">Calculate your estimated payout and submit an exit request to the Accountant.</p>
+                            </div>
+                        </div>
+                        <button type="button" id="homeRequestExitBtn" onclick="openRequestExitModal()"
+                            class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition active:scale-[0.98]">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span id="homeRequestExitBtnText">Request Society Exit</span>
+                        </button>
+                    </div>
+
+                    <!-- ==================== MEMBER EXIT REQUEST & APPROVAL WORKFLOW ==================== -->
+                    <!-- Exit Approval & Settlement Pipeline (Accountant -> VC/Chairman -> Chairman Approves) -->
+                    <div id="exitApprovalPipelineBox" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div id="exitApprovalPipelineHeader" class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/70 flex items-center justify-center">
+                                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                        <span>Exit Approval &amp; Settlement Pipeline</span>
+                                        <span id="pendingExitCountBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold font-mono-num">0</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Accountant verifies deposits &amp; dues ➔ Vice Chairman / Chairman reviews ➔ Chairman approves, marks Exited &amp; settles.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="pipelineAvailablePoolPill" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold font-mono-num">Bank Pool: ₹0</span>
+                                <span id="pipelineLoanBonusPoolPill" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold font-mono-num">Loan Bonus Pool: ₹0</span>
+                                <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 gap-1">
+                                    <button type="button" id="exitFilterPendingBtn" onclick="setExitFilter('pending')" class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-800 text-white transition">Pending</button>
+                                    <button type="button" id="exitFilterAllBtn" onclick="setExitFilter('all')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">All History</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-3.5 py-3 font-semibold">Exit Date</th>
+                                        <th class="px-3.5 py-3 font-semibold">Member (Joined)</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Verified Deposit</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Loan Dues (-)</th>
+                                        <th class="px-3.5 py-3 font-semibold text-center">Quarters / Share</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Bank Interest</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Loan Bonus (1 Yr+)</th>
+                                        <th class="px-3.5 py-3 font-semibold text-right">Net Payout</th>
+                                        <th class="px-3.5 py-3 font-semibold">Status &amp; Audit Trail</th>
+                                        <th class="px-3.5 py-3 font-semibold text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exitApprovalTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
                 </div> <!-- End Tab Home -->
 
@@ -484,6 +553,7 @@
                             </table>
                         </div>
                     </div>
+
                 </div>
 
                 <!-- ==================== TAB 2: LEDGER & DEPOSITS ==================== -->
@@ -915,6 +985,10 @@
                                 <label class="block text-xs font-semibold text-slate-600">Create Password</label>
                                 <input type="password" id="regPassword" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="Create strong password">
                             </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Joining Date</label>
+                                <input type="date" id="regJoinDate" required class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                            </div>
                             <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
                                 <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
                                     <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -1004,6 +1078,49 @@
                                     </tr>
                                 </thead>
                                 <tbody id="bankInterestTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 1B. Member Exit & Final Settlement (Option 1: Deposit x Completed Quarters) -->
+                    <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/70 flex items-center justify-center">
+                                    <i data-lucide="user-minus" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Member Exit &amp; Final Settlement (Quarterly Pool Rule)</h3>
+                                    <p class="text-xs text-slate-500">Formula: <b>Member Score = Total Deposit × Completed Quarters (Joining to Exit)</b>. Bank Interest is paid from the Bank Pool, and <b>Loan Interest Bonus</b> uses the same formula for members with <b>≥ 1 year (4+ quarters)</b> membership.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="exitAvailablePoolPill" class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold font-mono-num">Bank Pool: ₹0</span>
+                                <span id="exitLoanBonusPoolPill" class="px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold font-mono-num">Loan Bonus Pool: ₹0</span>
+                                <button type="button" onclick="openExitMemberModal()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition">
+                                    <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                                    <span>Calculate &amp; Process Exit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                                        <th class="px-3.5 py-2.5 font-semibold">Exit Date</th>
+                                        <th class="px-3.5 py-2.5 font-semibold">Member</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-center">Quarters</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Share %</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Principal (₹)</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Bank Interest (₹)</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Loan Bonus (₹)</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Loan Dues (-)</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-right">Net Payout (₹)</th>
+                                        <th class="px-3.5 py-2.5 font-semibold text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exitSettlementsTableBody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1495,6 +1612,295 @@
         </div>
     </div>
 
+    <!-- ==================== MEMBER EXIT & FINAL SETTLEMENT MODAL ==================== -->
+    <div id="exitMemberModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-rose-600/90 flex items-center justify-center">
+                        <i data-lucide="user-minus" class="w-4 h-4 text-white"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Member Exit &amp; Final Settlement</h3>
+                        <p class="text-xs text-purple-300">Option 1: Total Deposit × Completed Quarters (Bandhan Bank Interest Pool)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeExitMemberModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleConfirmMemberExit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Active Member to Exit</label>
+                        <select id="exitMemberSelect" required onchange="onExitMemberSelectionChange()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Joining Date</label>
+                        <input type="date" id="exitJoinDateInput" required onchange="updateExitCalculationPreview()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Exit Date</label>
+                        <input type="date" id="exitDateInput" required onchange="updateExitCalculationPreview()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pending Loan Dues (₹)</label>
+                        <input type="number" step="1" min="0" id="exitLoanDuesInput" value="0" oninput="updateExitCalculationPreview()" class="w-full p-2.5 border border-rose-200 rounded-xl text-sm font-mono-num bg-rose-50/40 focus:bg-white outline-none">
+                    </div>
+                </div>
+
+                <!-- Live Calculation Breakdown -->
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                        <span class="text-xs font-bold text-slate-800">Proportional Interest Breakdown</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span id="exitPreviewPoolBadge" class="text-xs font-mono-num font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Bank Pool: ₹0</span>
+                            <span id="exitPreviewLoanPoolBadge" class="text-xs font-mono-num font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">Loan Bonus Pool: ₹0</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Member Total Deposit</span>
+                            <strong id="exitPrevPrincipal" class="text-sm font-mono-num text-emerald-700 mt-0.5 block">₹0</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Completed Quarters</span>
+                            <strong id="exitPrevQuarters" class="text-sm font-mono-num text-slate-900 mt-0.5 block">0 Quarters</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Participation Ratio</span>
+                            <strong id="exitPrevRatio" class="text-sm font-mono-num text-purple-800 mt-0.5 block">0%</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Member Score (Dep × Q)</span>
+                            <strong id="exitPrevMemberScore" class="text-xs font-mono-num text-slate-800 mt-0.5 block">0</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Active Society Score</span>
+                            <strong id="exitPrevSocietyScore" class="text-xs font-mono-num text-slate-800 mt-0.5 block">0</strong>
+                        </div>
+                        <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200">
+                            <span class="text-[11px] text-amber-800 font-semibold block">Entitled Bank Interest</span>
+                            <strong id="exitPrevInterest" class="text-sm font-mono-num text-amber-700 mt-0.5 block">₹0</strong>
+                        </div>
+                        <div class="bg-indigo-50/80 p-3 rounded-xl border border-indigo-200 sm:col-span-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] text-indigo-900 font-semibold block">Loan Interest Bonus (Eligibility: ≥ 1 Year / 4 Quarters)</span>
+                                    <strong id="exitPrevLoanBonus" class="text-sm font-mono-num text-indigo-700 mt-0.5 block">₹0</strong>
+                                </div>
+                                <span id="exitPrevBonusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Ineligible (&lt; 1 Yr)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-3.5 rounded-xl shadow-sm">
+                            <span class="text-[11px] text-emerald-100 block font-medium">Final Net Exit Payout (Deposit + Bank Int + Bonus - Dues)</span>
+                            <strong id="exitPrevNetPayout" class="text-xl font-mono-num font-extrabold mt-0.5 block">₹0</strong>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 flex flex-col justify-center gap-0.5">
+                            <span class="text-[11px] text-slate-500 block">Remaining Pools After Exit</span>
+                            <div class="flex flex-wrap gap-3 text-xs font-mono-num font-bold mt-0.5">
+                                <span class="text-blue-700">Bank: <span id="exitPrevRemainingPool">₹0</span></span>
+                                <span class="text-purple-700">Loan Bonus: <span id="exitPrevRemainingLoanPool">₹0</span></span>
+                            </div>
+                            <span id="exitPrevBalanceDueWarn" class="hidden text-[11px] font-bold text-rose-600 mt-0.5"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Exit Remarks <span class="text-slate-400 font-normal">(Optional)</span></label>
+                    <input type="text" id="exitRemarksInput" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. Voluntary exit / Transfer / Retirement">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeExitMemberModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="confirmExitSubmitBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        Confirm Exit &amp; Settle Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== EXIT WORKFLOW ACTION MODAL (ACCOUNTANT VERIFY / VC REVIEW / CHAIRMAN APPROVE) ==================== -->
+    <div id="exitActionModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="exitActionModalTitle" class="font-bold text-base leading-tight">Verify &amp; Process Exit Request</h3>
+                    <p id="exitActionModalSubtitle" class="text-xs text-purple-300 font-mono-num">EXR</p>
+                </div>
+                <button type="button" onclick="closeExitActionModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleExitActionSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="exitActionReqId">
+                <input type="hidden" id="exitActionMode">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Joining Date</label>
+                        <input type="date" id="exitActionJoinDate" required onchange="refreshExitActionPreview()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Exit Date</label>
+                        <input type="date" id="exitActionExitDate" required onchange="refreshExitActionPreview()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono-num bg-slate-50 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Verified Total Deposits (₹)</label>
+                        <input type="number" step="1" min="0" id="exitActionDeposit" required oninput="refreshExitActionPreview()" class="w-full p-2.5 border border-emerald-200 rounded-xl text-sm font-mono-num bg-emerald-50/40 focus:bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Verified Pending Loan Dues (₹)</label>
+                        <input type="number" step="1" min="0" id="exitActionLoanDues" required oninput="refreshExitActionPreview()" class="w-full p-2.5 border border-rose-200 rounded-xl text-sm font-mono-num bg-rose-50/40 focus:bg-white outline-none">
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                        <span class="text-xs font-bold text-slate-800">Option 1 Quarterly Pool Calculation</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span id="exitActionPoolBadge" class="text-xs font-mono-num font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Bank Pool: ₹0</span>
+                            <span id="exitActionLoanPoolBadge" class="text-xs font-mono-num font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">Loan Bonus Pool: ₹0</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Completed Quarters</span>
+                            <strong id="exitActionQuarters" class="text-sm font-mono-num text-slate-900 mt-0.5 block">0 Q</strong>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                            <span class="text-[11px] text-slate-500 block">Participation %</span>
+                            <strong id="exitActionRatio" class="text-sm font-mono-num text-purple-800 mt-0.5 block">0%</strong>
+                        </div>
+                        <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200">
+                            <span class="text-[11px] text-amber-800 font-semibold block">Bank Interest</span>
+                            <strong id="exitActionInterest" class="text-sm font-mono-num text-amber-700 mt-0.5 block">₹0</strong>
+                        </div>
+                        <div class="bg-indigo-50/80 p-3 rounded-xl border border-indigo-200">
+                            <span class="text-[11px] text-indigo-800 font-semibold block">Loan Bonus (1 Yr+)</span>
+                            <strong id="exitActionLoanBonus" class="text-sm font-mono-num text-indigo-700 mt-0.5 block">₹0</strong>
+                            <span id="exitActionBonusNote" class="text-[10px] font-semibold block mt-0.5 text-slate-500"></span>
+                        </div>
+                        <div class="bg-emerald-600 text-white p-3 rounded-xl shadow-sm col-span-2 sm:col-span-1">
+                            <span class="text-[11px] text-emerald-100 block">Net Exit Payout</span>
+                            <strong id="exitActionNetPayout" class="text-sm sm:text-base font-mono-num font-extrabold mt-0.5 block">₹0</strong>
+                        </div>
+                    </div>
+                    <p id="exitActionWarn" class="hidden text-xs font-bold text-rose-600"></p>
+                </div>
+
+                <div>
+                    <label id="exitActionNoteLabel" class="block text-xs font-semibold text-slate-700 mb-1">Verification / Review Remarks</label>
+                    <input type="text" id="exitActionNote" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white outline-none" placeholder="e.g. Deposits and loan balance verified">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeExitActionModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="submit" id="exitActionSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== REQUEST SOCIETY EXIT MODAL (OPENED FROM DASHBOARD BUTTON) ==================== -->
+    <div id="requestExitModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-rose-600/90 flex items-center justify-center shrink-0">
+                        <i data-lucide="user-minus" class="w-4 h-4 text-white"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Request Society Exit</h3>
+                        <p class="text-xs text-purple-300">Member ➔ Accountant ➔ VC / Chairman ➔ Chairman Approves &amp; Settles</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRequestExitModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-600">Current Society Interest Pools</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="memberExitPoolPill" class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold font-mono-num">Bank Pool: ₹0</span>
+                        <span id="memberExitLoanPoolPill" class="px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold font-mono-num">Loan Bonus Pool: ₹0</span>
+                    </div>
+                </div>
+
+                <!-- Active Pending Request Status Box -->
+                <div id="memberActiveExitStatusBox" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 space-y-2"></div>
+
+                <!-- Exit Request Form -->
+                <form id="memberExitRequestForm" onsubmit="handleSubmitExitRequest(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Joining Date (Auto)</label>
+                            <input type="text" id="reqExitJoinDateDisplay" disabled class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-100 text-slate-600 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Requested Exit Date</label>
+                            <input type="date" id="reqExitDate" required onchange="previewMemberExitRequest()" class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm font-mono-num bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="text-xs font-semibold text-slate-600">Reason / Remarks</label>
+                            <input type="text" id="reqExitReason" required class="w-full p-2.5 border border-slate-200 rounded-xl mt-1 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none" placeholder="e.g. Transfer / Retirement / Personal">
+                        </div>
+                    </div>
+
+                    <div id="memberExitEstStrip" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                            <span class="text-slate-500 block">My Total Deposit</span>
+                            <strong id="reqExitEstDep" class="font-mono-num text-emerald-700 text-sm">₹0</strong>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                            <span class="text-slate-500 block">Completed Quarters</span>
+                            <strong id="reqExitEstQ" class="font-mono-num text-slate-800 text-sm">0 Q</strong>
+                        </div>
+                        <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/80">
+                            <span class="text-amber-800 block">Est. Bank Interest</span>
+                            <strong id="reqExitEstInt" class="font-mono-num text-amber-700 text-sm">₹0</strong>
+                        </div>
+                        <div class="bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200/80">
+                            <span class="text-indigo-800 block">Loan Bonus (1 Yr+)</span>
+                            <strong id="reqExitEstBonus" class="font-mono-num text-indigo-700 text-sm">₹0</strong>
+                            <span id="reqExitEstBonusNote" class="block text-[10px] text-slate-500"></span>
+                        </div>
+                        <div class="bg-rose-50/70 p-2.5 rounded-xl border border-rose-200/80">
+                            <span class="text-rose-700 block">Pending Loan Dues</span>
+                            <strong id="reqExitEstDues" class="font-mono-num text-rose-700 text-sm">₹0</strong>
+                        </div>
+                        <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-sm">
+                            <span class="text-emerald-100 block font-semibold">Est. Net Payout</span>
+                            <strong id="reqExitEstNet" class="font-mono-num text-sm sm:text-base font-extrabold">₹0</strong>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeRequestExitModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                            Cancel
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Submit Exit Request to Accountant</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
     <div id="toastContainer" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -1518,6 +1924,7 @@
         let deferredSyncTimer = null;
         let hasUnsyncedLocalChanges = false;
         let approvalFilterMode = 'pending';
+        let exitFilterMode = 'pending';
 
         const defaultDB = {
             settings: {
@@ -1555,7 +1962,9 @@
             bankInterests: [
                 { id: 'BNK1', date: '2025-01-31', amount: 2500, notes: 'Savings Account Quarterly Interest' }
             ],
-            depositRequests: []
+            depositRequests: [],
+            exitRequests: [],
+            exitSettlements: []
         };
 
         let db = loadDB();
@@ -1881,6 +2290,8 @@
             const rawLoans = toRecordArray(source.loans);
             const rawBank = toRecordArray(source.bankInterests);
             const rawReqs = toRecordArray(source.depositRequests);
+            const rawExitReqs = toRecordArray(source.exitRequests);
+            const rawExits = toRecordArray(source.exitSettlements);
 
             return {
                 ...base,
@@ -1894,6 +2305,9 @@
                     sex: 'Male',
                     office: '',
                     role: 'member',
+                    status: 'active',
+                    joinDate: '',
+                    exitDate: '',
                     monthlyContribution: 1000,
                     ...u,
                     userId: String(u.userId ?? '').trim(),
@@ -1934,6 +2348,40 @@
                     ...r,
                     principal: Math.round(Number(r.principal) || 0),
                     interest: Math.round(Number(r.interest) || 0)
+                })) : [],
+                exitRequests: source.exitRequests !== undefined ? rawExitReqs.map(r => ({
+                    office: '-',
+                    joinDate: '',
+                    requestedExitDate: '',
+                    reason: '',
+                    status: 'Pending Accountant',
+                    accountantNote: '',
+                    accountantVerifiedBy: '',
+                    accountantVerifiedAt: '',
+                    vcNote: '',
+                    vcReviewedBy: '',
+                    vcReviewedAt: '',
+                    chairmanNote: '',
+                    chairmanApprovedBy: '',
+                    chairmanApprovedAt: '',
+                    settlementId: '',
+                    ...r,
+                    verifiedDeposit: r.verifiedDeposit !== undefined && r.verifiedDeposit !== null ? Math.round(Number(r.verifiedDeposit) || 0) : null,
+                    verifiedLoanDues: r.verifiedLoanDues !== undefined && r.verifiedLoanDues !== null ? Math.round(Number(r.verifiedLoanDues) || 0) : null
+                })) : [],
+                exitSettlements: source.exitSettlements !== undefined ? rawExits.map(ex => ({
+                    joinDate: '',
+                    exitDate: '',
+                    notes: '',
+                    ...ex,
+                    completedQuarters: Math.max(0, Math.round(Number(ex.completedQuarters) || 0)),
+                    participationPercent: Number(ex.participationPercent) || 0,
+                    principalRefunded: Math.round(Number(ex.principalRefunded) || 0),
+                    interestPaid: Math.round(Number(ex.interestPaid) || 0),
+                    loanInterestBonus: Math.round(Number(ex.loanInterestBonus) || 0),
+                    bonusEligible: ex.bonusEligible !== undefined ? Boolean(ex.bonusEligible) : (Math.round(Number(ex.completedQuarters) || 0) >= 4),
+                    loanDuesDeducted: Math.round(Number(ex.loanDuesDeducted) || 0),
+                    netPayout: Math.round(Number(ex.netPayout) || 0)
                 })) : []
             };
         }
@@ -1975,7 +2423,7 @@
             if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
                 return true;
             }
-            const modalIds = ['profileModal', 'editTxnModal', 'editBankIntModal', 'editLoanModal', 'resetPassModal', 'rejectDepositModal', 'confirmModal'];
+            const modalIds = ['profileModal', 'editTxnModal', 'editBankIntModal', 'editLoanModal', 'resetPassModal', 'rejectDepositModal', 'exitMemberModal', 'exitActionModal', 'requestExitModal', 'confirmModal'];
             return modalIds.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
@@ -2434,10 +2882,11 @@
             document.getElementById('accountantDepositBox')?.classList.toggle('hidden', !isAccOrMaster);
             document.getElementById('accountantApprovalBox')?.classList.toggle('hidden', !isAccOrMaster);
             document.getElementById('memberDepositSubmitBox')?.classList.toggle('hidden', isAccOrMaster);
-            setText('dockSubmissionsLabel', isAccOrMaster ? 'Approvals' : 'Submissions');
+            const isExitApprover = (isAccOrMaster || currentUser.role === 'vice_chairman' || currentUser.role === 'chairman');
+            setText('dockSubmissionsLabel', isExitApprover ? 'Approvals' : 'Submissions');
             const subIconWrap = document.getElementById('dockSubmissionsIconWrap');
             if (subIconWrap) {
-                subIconWrap.innerHTML = `<i data-lucide="${isAccOrMaster ? 'clipboard-check' : 'send'}" class="w-4 h-4 sm:w-5 sm:h-5"></i>`;
+                subIconWrap.innerHTML = `<i data-lucide="${isExitApprover ? 'clipboard-check' : 'send'}" class="w-4 h-4 sm:w-5 sm:h-5"></i>`;
             }
 
             document.getElementById('depDateWrapper')?.classList.toggle('hidden', !isMaster);
@@ -2455,6 +2904,10 @@
             if (bankIntDate && !bankIntDate.value) bankIntDate.value = today;
             const mLoanDate = document.getElementById('mLoanDate');
             if (mLoanDate && !mLoanDate.value) mLoanDate.value = today;
+            const regJoinDate = document.getElementById('regJoinDate');
+            if (regJoinDate && !regJoinDate.value) regJoinDate.value = today;
+            const reqExitDate = document.getElementById('reqExitDate');
+            if (reqExitDate && !reqExitDate.value) reqExitDate.value = today;
             syncAllDateInputDisplays();
 
             const rateInput = document.getElementById('masterRateInput');
@@ -2507,7 +2960,7 @@
 
             if (tabId === 'tabCalculator') runFullCalculator();
             if (tabId === 'tabOverview') renderLedgerTable();
-            if (tabId === 'tabSubmissions') renderDepositRequests();
+            if (tabId === 'tabSubmissions') { renderDepositRequests(); renderExitWorkflow(); }
 
             if (shouldScroll) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4054,6 +4507,7 @@
                 return;
             }
 
+            const joinDate = document.getElementById('regJoinDate')?.value || getTodayISO();
             db.users.push({
                 userId: uid,
                 name,
@@ -4063,6 +4517,9 @@
                 email: '',
                 password: pass,
                 role: 'member',
+                status: 'active',
+                joinDate,
+                exitDate: '',
                 monthlyContribution: monthly
             });
             saveDB('New Member Registered');
@@ -4147,6 +4604,938 @@
                 input.value = '';
                 renderUsersTable();
                 input.focus();
+            }
+        }
+
+        // ==================== MEMBER EXIT RULE (OPTION 1: DEPOSIT x COMPLETED QUARTERS) ====================
+        function getMemberEffectiveJoinDate(user) {
+            if (!user) return getTodayISO();
+            if (user.joinDate) return toISODate(user.joinDate) || user.joinDate;
+            const memberTxns = (db.transactions || [])
+                .filter(t => t.userId === user.userId && t.date)
+                .slice()
+                .sort((a, b) => compareDateStrings(a.date, b.date));
+            if (memberTxns.length > 0) {
+                return toISODate(memberTxns[0].date) || memberTxns[0].date;
+            }
+            return getTodayISO();
+        }
+
+        function getCompletedQuartersBetween(joinDateStr, exitDateStr) {
+            const startParts = parseDateParts(joinDateStr);
+            const endParts = parseDateParts(exitDateStr);
+            if (!startParts || !endParts) return 0;
+            const sy = parseInt(startParts.yyyy, 10);
+            const sm = parseInt(startParts.mm, 10);
+            const sd = parseInt(startParts.dd, 10);
+            const ey = parseInt(endParts.yyyy, 10);
+            const em = parseInt(endParts.mm, 10);
+            const ed = parseInt(endParts.dd, 10);
+
+            let months = (ey - sy) * 12 + (em - sm);
+            if (ed < sd) months -= 1;
+            if (months <= 0) return 0;
+            return Math.floor(months / 3);
+        }
+
+        function getAvailableBankInterestPool() {
+            const totalBank = (db.bankInterests || []).reduce((sum, b) => sum + Math.round(Number(b.amount) || 0), 0);
+            const totalExitIntPaid = (db.exitSettlements || []).reduce((sum, ex) => sum + Math.round(Number(ex.interestPaid) || 0), 0);
+            return Math.max(0, totalBank - totalExitIntPaid);
+        }
+
+        function getAvailableLoanInterestPool() {
+            const totalLoanInt = (db.transactions || []).reduce((sum, t) => sum + Math.round(Number(t.interest) || 0), 0);
+            const totalBonusPaid = (db.exitSettlements || []).reduce((sum, ex) => sum + Math.round(Number(ex.loanInterestBonus) || 0), 0);
+            return Math.max(0, totalLoanInt - totalBonusPaid);
+        }
+
+        function getMemberPendingLoanDues(userId) {
+            const approvedLoans = (db.loans || []).filter(l => l.userId === userId && String(l.status).includes('Approved'));
+            return approvedLoans.reduce((sum, l) => sum + getLoanRepaymentStats(l).remainingBalance, 0);
+        }
+
+        function calculateOption1ExitSettlement(exitingUserId, exitDateISO, overrideJoinDateISO = '', loanDues = 0, overrideDeposit = null) {
+            const availablePool = getAvailableBankInterestPool();
+            const availableLoanInterestPool = getAvailableLoanInterestPool();
+            const activeMembers = (db.users || []).filter(u =>
+                u.status !== 'exited' && (!isMasterUser(u.userId) || u.userId === exitingUserId)
+            );
+
+            let memberDeposit = 0;
+            let memberQuarters = 0;
+            let memberScore = 0;
+            let totalSocietyScore = 0;
+
+            activeMembers.forEach(u => {
+                let depTotal = (db.transactions || [])
+                    .filter(t => t.userId === u.userId && t.type === 'Monthly Contribution')
+                    .reduce((s, t) => s + Math.round(Number(t.principal) || 0), 0);
+                if (u.userId === exitingUserId && overrideDeposit !== null && overrideDeposit !== undefined && !isNaN(Number(overrideDeposit))) {
+                    depTotal = Math.max(0, Math.round(Number(overrideDeposit)));
+                }
+
+                const jDate = (u.userId === exitingUserId && overrideJoinDateISO)
+                    ? overrideJoinDateISO
+                    : getMemberEffectiveJoinDate(u);
+                const q = getCompletedQuartersBetween(jDate, exitDateISO);
+                const score = depTotal * q;
+
+                totalSocietyScore += score;
+                if (u.userId === exitingUserId) {
+                    memberDeposit = depTotal;
+                    memberQuarters = q;
+                    memberScore = score;
+                }
+            });
+
+            const participationRatio = totalSocietyScore > 0 ? (memberScore / totalSocietyScore) : 0;
+            const exitInterest = memberQuarters > 0 ? Math.round(availablePool * participationRatio) : 0;
+            const bonusEligible = memberQuarters >= 4; // Eligibility: 1 year membership (4 completed quarters)
+            const loanInterestBonus = bonusEligible ? Math.round(availableLoanInterestPool * participationRatio) : 0;
+            const grossPayout = memberDeposit + exitInterest + loanInterestBonus;
+            const dues = Math.max(0, Math.round(Number(loanDues) || 0));
+            const netPayout = Math.max(0, grossPayout - dues);
+            const balanceDueFromMember = Math.max(0, dues - grossPayout);
+            const remainingPool = Math.max(0, availablePool - exitInterest);
+            const remainingLoanInterestPool = Math.max(0, availableLoanInterestPool - loanInterestBonus);
+
+            return {
+                availablePool,
+                availableLoanInterestPool,
+                memberDeposit,
+                memberQuarters,
+                memberScore,
+                totalSocietyScore,
+                participationPercent: Number((participationRatio * 100).toFixed(2)),
+                exitInterest,
+                bonusEligible,
+                loanInterestBonus,
+                grossPayout,
+                loanDues: dues,
+                netPayout,
+                balanceDueFromMember,
+                remainingPool,
+                remainingLoanInterestPool
+            };
+        }
+
+        function openExitMemberModal(preselectUid = '') {
+            if (!currentUser || (currentUser.role !== 'master' && currentUser.role !== 'chairman')) {
+                showToast('Only Chairman or Master Admin can directly settle exits.', 'error');
+                return;
+            }
+            const activeMembers = (db.users || []).filter(u => u.status !== 'exited' && !isMasterUser(u.userId));
+            const selectEl = document.getElementById('exitMemberSelect');
+            if (!selectEl) return;
+
+            if (activeMembers.length === 0) {
+                showToast('No active members available for exit.', 'info');
+                return;
+            }
+
+            selectEl.innerHTML = activeMembers.map(u =>
+                `<option value="${escapeHtml(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.userId)})</option>`
+            ).join('');
+
+            if (preselectUid && activeMembers.some(u => u.userId === preselectUid)) {
+                selectEl.value = preselectUid;
+            }
+
+            const exitDateEl = document.getElementById('exitDateInput');
+            if (exitDateEl) exitDateEl.value = getTodayISO();
+            const remarksEl = document.getElementById('exitRemarksInput');
+            if (remarksEl) remarksEl.value = '';
+
+            onExitMemberSelectionChange();
+            document.getElementById('exitMemberModal')?.classList.remove('hidden');
+            syncAllDateInputDisplays();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeExitMemberModal() {
+            document.getElementById('exitMemberModal')?.classList.add('hidden');
+        }
+
+        function onExitMemberSelectionChange() {
+            const uid = document.getElementById('exitMemberSelect')?.value || '';
+            const user = db.users.find(u => u.userId === uid);
+            if (!user) return;
+            const joinEl = document.getElementById('exitJoinDateInput');
+            if (joinEl) joinEl.value = getMemberEffectiveJoinDate(user);
+            const duesEl = document.getElementById('exitLoanDuesInput');
+            if (duesEl) duesEl.value = getMemberPendingLoanDues(uid);
+            syncAllDateInputDisplays();
+            updateExitCalculationPreview();
+        }
+
+        function updateExitCalculationPreview() {
+            const uid = document.getElementById('exitMemberSelect')?.value || '';
+            const joinDate = document.getElementById('exitJoinDateInput')?.value || getTodayISO();
+            const exitDate = document.getElementById('exitDateInput')?.value || getTodayISO();
+            const loanDues = Number(document.getElementById('exitLoanDuesInput')?.value) || 0;
+            if (!uid) return;
+
+            const calc = calculateOption1ExitSettlement(uid, exitDate, joinDate, loanDues);
+            setText('exitPreviewPoolBadge', `Bank Pool: ${formatINR(calc.availablePool)}`);
+            setText('exitPreviewLoanPoolBadge', `Loan Bonus Pool: ${formatINR(calc.availableLoanInterestPool)}`);
+            setText('exitPrevPrincipal', formatINR(calc.memberDeposit));
+            setText('exitPrevQuarters', `${calc.memberQuarters} Quarter${calc.memberQuarters === 1 ? '' : 's'}`);
+            setText('exitPrevRatio', `${calc.participationPercent}%`);
+            setText('exitPrevMemberScore', calc.memberScore.toLocaleString('en-IN'));
+            setText('exitPrevSocietyScore', calc.totalSocietyScore.toLocaleString('en-IN'));
+            setText('exitPrevInterest', formatINR(calc.exitInterest));
+            setText('exitPrevLoanBonus', formatINR(calc.loanInterestBonus));
+            const bonusBadge = document.getElementById('exitPrevBonusBadge');
+            if (bonusBadge) {
+                if (calc.bonusEligible) {
+                    bonusBadge.innerText = 'Eligible (≥ 1 Yr)';
+                    bonusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                } else {
+                    bonusBadge.innerText = 'Not Eligible (< 1 Yr)';
+                    bonusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+                }
+            }
+            setText('exitPrevNetPayout', formatINR(calc.netPayout));
+            setText('exitPrevRemainingPool', formatINR(calc.remainingPool));
+            setText('exitPrevRemainingLoanPool', formatINR(calc.remainingLoanInterestPool));
+
+            const warnEl = document.getElementById('exitPrevBalanceDueWarn');
+            if (warnEl) {
+                if (calc.balanceDueFromMember > 0) {
+                    warnEl.innerText = `Member still owes ${formatINR(calc.balanceDueFromMember)} towards loan dues.`;
+                    warnEl.classList.remove('hidden');
+                } else {
+                    warnEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function handleConfirmMemberExit(e) {
+            e.preventDefault();
+            if (!currentUser || (currentUser.role !== 'master' && currentUser.role !== 'chairman')) return;
+            const uid = document.getElementById('exitMemberSelect')?.value || '';
+            const user = db.users.find(u => u.userId === uid);
+            if (!user) return;
+
+            const joinDate = document.getElementById('exitJoinDateInput')?.value || getMemberEffectiveJoinDate(user);
+            const exitDate = document.getElementById('exitDateInput')?.value || getTodayISO();
+            const loanDues = Math.max(0, Math.round(Number(document.getElementById('exitLoanDuesInput')?.value) || 0));
+            const notes = (document.getElementById('exitRemarksInput')?.value || '').trim();
+            const calc = calculateOption1ExitSettlement(uid, exitDate, joinDate, loanDues);
+
+            openConfirmModal(
+                'Confirm Member Exit',
+                `Settle & exit ${user.name} (${user.userId})? Net Payout: ${formatINR(calc.netPayout)} (Deposit ${formatINR(calc.memberDeposit)} + Bank Int ${formatINR(calc.exitInterest)} + Loan Bonus ${formatINR(calc.loanInterestBonus)} - Dues ${formatINR(calc.loanDues)}).`,
+                () => {
+                    user.status = 'exited';
+                    user.joinDate = joinDate;
+                    user.exitDate = exitDate;
+
+                    if (!Array.isArray(db.exitSettlements)) db.exitSettlements = [];
+                    db.exitSettlements.unshift({
+                        id: generateId('EXT'),
+                        userId: user.userId,
+                        userName: user.name,
+                        joinDate,
+                        exitDate,
+                        completedQuarters: calc.memberQuarters,
+                        participationPercent: calc.participationPercent,
+                        principalRefunded: calc.memberDeposit,
+                        interestPaid: calc.exitInterest,
+                        loanInterestBonus: calc.loanInterestBonus,
+                        bonusEligible: calc.bonusEligible,
+                        loanDuesDeducted: calc.loanDues,
+                        netPayout: calc.netPayout,
+                        notes
+                    });
+
+                    saveDB(`Member ${user.userId} Exited`);
+                    closeExitMemberModal();
+                    showToast(`${user.name} exited. Net payout: ${formatINR(calc.netPayout)}.`, 'success');
+                }
+            );
+        }
+
+        function undoExitSettlement(exitId) {
+            if (!currentUser || currentUser.role !== 'master') return;
+            const rec = (db.exitSettlements || []).find(x => x.id === exitId);
+            if (!rec) return;
+            openConfirmModal(
+                'Reverse Exit Settlement',
+                `Restore ${rec.userName} (${rec.userId}) to Active status and return ${formatINR(rec.interestPaid)} (Bank Pool) and ${formatINR(rec.loanInterestBonus || 0)} (Loan Bonus Pool) back to the society?`,
+                () => {
+                    const u = db.users.find(x => x.userId === rec.userId);
+                    if (u) {
+                        u.status = 'active';
+                        u.exitDate = '';
+                    }
+                    db.exitSettlements = (db.exitSettlements || []).filter(x => x.id !== exitId);
+                    saveDB('Exit Reversed');
+                    showToast(`${rec.userName} restored to Active status.`, 'info');
+                }
+            );
+        }
+
+        // ==================== EXIT APPROVAL & SETTLEMENT WORKFLOW ====================
+        function getVisibleExitRequests() {
+            const list = Array.isArray(db.exitRequests) ? db.exitRequests : [];
+            if (currentUser && currentUser.role === 'master') return list;
+            return list.filter(r => !isMasterUser(r.userId));
+        }
+
+        function getActionablePendingExitRequests(list, role) {
+            return list.filter(r => {
+                const st = String(r.status || '');
+                if (role === 'master') return st.startsWith('Pending');
+                if (role === 'accountant') return st === 'Pending Accountant';
+                if (role === 'vice_chairman') return st === 'Pending Vice Chairman';
+                if (role === 'chairman') return st === 'Pending Chairman' || st === 'Pending Vice Chairman';
+                return false;
+            });
+        }
+
+        function setExitFilter(mode) {
+            exitFilterMode = mode === 'all' ? 'all' : 'pending';
+            const pBtn = document.getElementById('exitFilterPendingBtn');
+            const aBtn = document.getElementById('exitFilterAllBtn');
+            if (pBtn) {
+                pBtn.className = exitFilterMode === 'pending'
+                    ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-800 text-white transition'
+                    : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+            }
+            if (aBtn) {
+                aBtn.className = exitFilterMode === 'all'
+                    ? 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-800 text-white transition'
+                    : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+            }
+            renderExitWorkflow();
+        }
+
+        function openRequestExitModal() {
+            if (!currentUser) return;
+            if (currentUser.role !== 'member') {
+                showToast('You cannot initiate a Society Exit request while serving as an Approving Authority. Convert back to a regular Member first.', 'error');
+                return;
+            }
+            if (currentUser.status === 'exited') {
+                showToast('Your account is already marked as Exited.', 'info');
+                return;
+            }
+            const reqDateEl = document.getElementById('reqExitDate');
+            if (reqDateEl && !reqDateEl.value) reqDateEl.value = getTodayISO();
+            renderExitWorkflow();
+            previewMemberExitRequest();
+            document.getElementById('requestExitModal')?.classList.remove('hidden');
+            syncAllDateInputDisplays();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeRequestExitModal() {
+            document.getElementById('requestExitModal')?.classList.add('hidden');
+        }
+
+        function previewMemberExitRequest() {
+            if (!currentUser) return;
+            const joinDate = getMemberEffectiveJoinDate(currentUser);
+            const exitDate = document.getElementById('reqExitDate')?.value || getTodayISO();
+            const dues = getMemberPendingLoanDues(currentUser.userId);
+            const calc = calculateOption1ExitSettlement(currentUser.userId, exitDate, joinDate, dues);
+
+            const joinDisp = document.getElementById('reqExitJoinDateDisplay');
+            if (joinDisp) joinDisp.value = formatDateDDMMYYYY(joinDate);
+            setText('reqExitEstDep', formatINR(calc.memberDeposit));
+            setText('reqExitEstQ', `${calc.memberQuarters} Q`);
+            setText('reqExitEstInt', formatINR(calc.exitInterest));
+            setText('reqExitEstBonus', formatINR(calc.loanInterestBonus));
+            setText('reqExitEstBonusNote', calc.bonusEligible ? 'Eligible (≥ 1 Yr)' : 'Need 1 Yr (4 Q)');
+            setText('reqExitEstDues', formatINR(calc.loanDues));
+            setText('reqExitEstNet', formatINR(calc.netPayout));
+        }
+
+        function handleSubmitExitRequest(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            if (currentUser.role !== 'member') {
+                showToast('You cannot initiate a Society Exit request while serving as an Approving Authority. Convert back to a regular Member first.', 'error');
+                return;
+            }
+            if (currentUser.status === 'exited') {
+                showToast('Your account is already marked as Exited.', 'info');
+                return;
+            }
+            if (!Array.isArray(db.exitRequests)) db.exitRequests = [];
+            const alreadyPending = db.exitRequests.some(r => r.userId === currentUser.userId && String(r.status).startsWith('Pending'));
+            if (alreadyPending) {
+                showToast('You already have a pending exit request.', 'info');
+                return;
+            }
+
+            const joinDate = getMemberEffectiveJoinDate(currentUser);
+            const requestedExitDate = document.getElementById('reqExitDate')?.value || getTodayISO();
+            const reason = (document.getElementById('reqExitReason')?.value || '').trim();
+            if (!reason) {
+                showToast('Please enter a reason for exiting.', 'error');
+                return;
+            }
+
+            const depTotal = (db.transactions || [])
+                .filter(t => t.userId === currentUser.userId && t.type === 'Monthly Contribution')
+                .reduce((s, t) => s + Math.round(Number(t.principal) || 0), 0);
+            const loanDues = getMemberPendingLoanDues(currentUser.userId);
+
+            db.exitRequests.unshift({
+                id: generateId('EXR'),
+                userId: currentUser.userId,
+                userName: currentUser.name,
+                office: currentUser.office || '-',
+                joinDate,
+                requestedExitDate,
+                reason,
+                verifiedDeposit: depTotal,
+                verifiedLoanDues: loanDues,
+                status: 'Pending Accountant',
+                submittedAt: new Date().toISOString(),
+                accountantNote: '',
+                accountantVerifiedBy: '',
+                accountantVerifiedAt: '',
+                vcNote: '',
+                vcReviewedBy: '',
+                vcReviewedAt: '',
+                chairmanNote: '',
+                chairmanApprovedBy: '',
+                chairmanApprovedAt: '',
+                settlementId: ''
+            });
+
+            saveDB('Exit Request Submitted');
+            e.target.reset();
+            const reqDateEl = document.getElementById('reqExitDate');
+            if (reqDateEl) reqDateEl.value = getTodayISO();
+            closeRequestExitModal();
+            showToast('Exit request submitted to Accountant for verification.', 'success');
+        }
+
+        function withdrawMyExitRequest(reqId) {
+            if (!currentUser) return;
+            const req = (db.exitRequests || []).find(r => r.id === reqId && r.userId === currentUser.userId && r.status === 'Pending Accountant');
+            if (!req) return;
+            openConfirmModal('Withdraw Exit Request', 'Are you sure you want to cancel your pending society exit request?', () => {
+                db.exitRequests = db.exitRequests.filter(r => r.id !== reqId);
+                saveDB('Exit Request Withdrawn');
+                showToast('Exit request withdrawn.', 'info');
+            });
+        }
+
+        function openExitActionModal(reqId, mode) {
+            if (!currentUser) return;
+            const req = (db.exitRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+
+            const user = db.users.find(u => u.userId === req.userId);
+            const defaultJoin = req.joinDate || getMemberEffectiveJoinDate(user);
+            const defaultExit = req.requestedExitDate || getTodayISO();
+            const liveDep = (db.transactions || [])
+                .filter(t => t.userId === req.userId && t.type === 'Monthly Contribution')
+                .reduce((s, t) => s + Math.round(Number(t.principal) || 0), 0);
+            const liveDues = getMemberPendingLoanDues(req.userId);
+
+            const depVal = req.verifiedDeposit !== null && req.verifiedDeposit !== undefined ? req.verifiedDeposit : liveDep;
+            const duesVal = req.verifiedLoanDues !== null && req.verifiedLoanDues !== undefined ? req.verifiedLoanDues : liveDues;
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+            setVal('exitActionReqId', req.id);
+            setVal('exitActionMode', mode);
+            setVal('exitActionJoinDate', defaultJoin);
+            setVal('exitActionExitDate', defaultExit);
+            setVal('exitActionDeposit', depVal);
+            setVal('exitActionLoanDues', duesVal);
+            setVal('exitActionNote', '');
+
+            const canEditNumbers = (mode === 'accountant_verify' || mode === 'chairman_approve');
+            ['exitActionJoinDate', 'exitActionExitDate', 'exitActionDeposit', 'exitActionLoanDues'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !canEditNumbers;
+            });
+
+            const submitBtn = document.getElementById('exitActionSubmitBtn');
+            if (mode === 'accountant_verify') {
+                setText('exitActionModalTitle', 'Accountant Verification — Deposits & Dues');
+                setText('exitActionModalSubtitle', `${req.id} • ${req.userName} (${req.userId}) • Verify & Forward to VC / Chairman`);
+                setText('exitActionNoteLabel', 'Accountant Verification Remarks');
+                if (submitBtn) {
+                    submitBtn.innerText = 'Verify & Forward to VC / Chairman';
+                    submitBtn.className = 'px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition';
+                }
+            } else if (mode === 'vc_review') {
+                setText('exitActionModalTitle', 'Vice Chairman Review — Exit Request');
+                setText('exitActionModalSubtitle', `${req.id} • ${req.userName} (${req.userId}) • Review & Forward to Chairman`);
+                setText('exitActionNoteLabel', 'Vice Chairman Review Remarks');
+                if (submitBtn) {
+                    submitBtn.innerText = 'Forward to Chairman for Final Approval';
+                    submitBtn.className = 'px-5 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-sm transition';
+                }
+            } else if (mode === 'chairman_approve') {
+                setText('exitActionModalTitle', 'Chairman Final Approval & Exit Settlement');
+                setText('exitActionModalSubtitle', `${req.id} • ${req.userName} (${req.userId}) • Approve, Mark Exited & Record Settlement`);
+                setText('exitActionNoteLabel', 'Chairman Approval & Settlement Remarks');
+                if (submitBtn) {
+                    submitBtn.innerText = 'Approve, Mark Exited & Record Settlement';
+                    submitBtn.className = 'px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition';
+                }
+            }
+
+            refreshExitActionPreview();
+            document.getElementById('exitActionModal')?.classList.remove('hidden');
+            syncAllDateInputDisplays();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeExitActionModal() {
+            document.getElementById('exitActionModal')?.classList.add('hidden');
+        }
+
+        function refreshExitActionPreview() {
+            const reqId = document.getElementById('exitActionReqId')?.value;
+            const req = (db.exitRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+            const joinDate = document.getElementById('exitActionJoinDate')?.value || req.joinDate || getTodayISO();
+            const exitDate = document.getElementById('exitActionExitDate')?.value || req.requestedExitDate || getTodayISO();
+            const dep = Math.max(0, Math.round(Number(document.getElementById('exitActionDeposit')?.value) || 0));
+            const dues = Math.max(0, Math.round(Number(document.getElementById('exitActionLoanDues')?.value) || 0));
+
+            const calc = calculateOption1ExitSettlement(req.userId, exitDate, joinDate, dues, dep);
+            setText('exitActionPoolBadge', `Bank Pool: ${formatINR(calc.availablePool)}`);
+            setText('exitActionLoanPoolBadge', `Loan Bonus Pool: ${formatINR(calc.availableLoanInterestPool)}`);
+            setText('exitActionQuarters', `${calc.memberQuarters} Q`);
+            setText('exitActionRatio', `${calc.participationPercent}%`);
+            setText('exitActionInterest', formatINR(calc.exitInterest));
+            setText('exitActionLoanBonus', formatINR(calc.loanInterestBonus));
+            const bonusNoteEl = document.getElementById('exitActionBonusNote');
+            if (bonusNoteEl) {
+                bonusNoteEl.innerText = calc.bonusEligible ? 'Eligible (≥ 1 Yr)' : 'Ineligible (< 1 Yr)';
+                bonusNoteEl.className = calc.bonusEligible
+                    ? 'text-[10px] font-bold block mt-0.5 text-emerald-700'
+                    : 'text-[10px] font-semibold block mt-0.5 text-slate-500';
+            }
+            setText('exitActionNetPayout', formatINR(calc.netPayout));
+
+            const warnEl = document.getElementById('exitActionWarn');
+            if (warnEl) {
+                if (calc.balanceDueFromMember > 0) {
+                    warnEl.innerText = `Note: Member still owes ${formatINR(calc.balanceDueFromMember)} after deducting payout from loan dues.`;
+                    warnEl.classList.remove('hidden');
+                } else {
+                    warnEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function handleExitActionSubmit(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const reqId = document.getElementById('exitActionReqId')?.value;
+            const mode = document.getElementById('exitActionMode')?.value;
+            const req = (db.exitRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+
+            const joinDate = document.getElementById('exitActionJoinDate')?.value || req.joinDate || getTodayISO();
+            const exitDate = document.getElementById('exitActionExitDate')?.value || req.requestedExitDate || getTodayISO();
+            const dep = Math.max(0, Math.round(Number(document.getElementById('exitActionDeposit')?.value) || 0));
+            const dues = Math.max(0, Math.round(Number(document.getElementById('exitActionLoanDues')?.value) || 0));
+            const note = (document.getElementById('exitActionNote')?.value || '').trim();
+            const nowIso = new Date().toISOString();
+
+            if (mode === 'accountant_verify') {
+                if (currentUser.role !== 'accountant' && currentUser.role !== 'master') {
+                    showToast('Only Accountant or Master can verify deposits & dues.', 'error');
+                    return;
+                }
+                req.joinDate = joinDate;
+                req.requestedExitDate = exitDate;
+                req.verifiedDeposit = dep;
+                req.verifiedLoanDues = dues;
+                req.accountantNote = note || 'Deposits and pending dues verified';
+                req.accountantVerifiedBy = `${currentUser.name} (${currentUser.userId})`;
+                req.accountantVerifiedAt = nowIso;
+                req.status = 'Pending Vice Chairman';
+                saveDB(`Exit ${req.id} Verified`);
+                closeExitActionModal();
+                showToast(`Verified & forwarded ${req.userName}'s exit request to VC / Chairman.`, 'success');
+            } else if (mode === 'vc_review') {
+                if (currentUser.role !== 'vice_chairman' && currentUser.role !== 'master') {
+                    showToast('Only Vice Chairman or Master can review at this stage.', 'error');
+                    return;
+                }
+                req.vcNote = note || 'Reviewed by Vice Chairman';
+                req.vcReviewedBy = `${currentUser.name} (${currentUser.userId})`;
+                req.vcReviewedAt = nowIso;
+                req.status = 'Pending Chairman';
+                saveDB(`Exit ${req.id} Reviewed by VC`);
+                closeExitActionModal();
+                showToast(`Forwarded ${req.userName}'s exit request to Chairman for final approval.`, 'success');
+            } else if (mode === 'chairman_approve') {
+                if (currentUser.role !== 'chairman' && currentUser.role !== 'master') {
+                    showToast('Only Chairman (or Master Override) can approve & mark account as Exited.', 'error');
+                    return;
+                }
+                const calc = calculateOption1ExitSettlement(req.userId, exitDate, joinDate, dues, dep);
+                const user = db.users.find(u => u.userId === req.userId);
+                if (!user) return;
+
+                user.status = 'exited';
+                user.joinDate = joinDate;
+                user.exitDate = exitDate;
+
+                if (!Array.isArray(db.exitSettlements)) db.exitSettlements = [];
+                const settlementId = generateId('EXT');
+                db.exitSettlements.unshift({
+                    id: settlementId,
+                    requestId: req.id,
+                    userId: user.userId,
+                    userName: user.name,
+                    joinDate,
+                    exitDate,
+                    completedQuarters: calc.memberQuarters,
+                    participationPercent: calc.participationPercent,
+                    principalRefunded: calc.memberDeposit,
+                    interestPaid: calc.exitInterest,
+                    loanInterestBonus: calc.loanInterestBonus,
+                    bonusEligible: calc.bonusEligible,
+                    loanDuesDeducted: calc.loanDues,
+                    netPayout: calc.netPayout,
+                    approvedBy: `${currentUser.name} (${currentUser.userId})`,
+                    notes: note || req.reason || 'Approved by Chairman'
+                });
+
+                req.joinDate = joinDate;
+                req.requestedExitDate = exitDate;
+                req.verifiedDeposit = calc.memberDeposit;
+                req.verifiedLoanDues = calc.loanDues;
+                req.chairmanNote = note || 'Approved & Settled by Chairman';
+                req.chairmanApprovedBy = `${currentUser.name} (${currentUser.userId})`;
+                req.chairmanApprovedAt = nowIso;
+                req.settlementId = settlementId;
+                req.status = 'Approved & Exited';
+
+                saveDB(`Exit ${req.id} Settled`);
+                closeExitActionModal();
+                showToast(`${user.name} marked Exited & final settlement (${formatINR(calc.netPayout)}) recorded!`, 'success');
+            }
+        }
+
+        function rejectExitRequest(reqId, rejectedStatus) {
+            if (!currentUser) return;
+            const req = (db.exitRequests || []).find(r => r.id === reqId);
+            if (!req) return;
+            openConfirmModal('Reject Exit Request', `Are you sure you want to reject ${req.userName}'s exit request (${req.id})?`, () => {
+                req.status = rejectedStatus;
+                if (rejectedStatus.includes('Accountant')) {
+                    req.accountantVerifiedBy = `${currentUser.name} (${currentUser.userId})`;
+                    req.accountantNote = 'Rejected by Accountant';
+                } else if (rejectedStatus.includes('VC')) {
+                    req.vcReviewedBy = `${currentUser.name} (${currentUser.userId})`;
+                    req.vcNote = 'Rejected by Vice Chairman';
+                } else {
+                    req.chairmanApprovedBy = `${currentUser.name} (${currentUser.userId})`;
+                    req.chairmanNote = 'Rejected by Chairman';
+                }
+                saveDB(`Exit ${req.id} Rejected`);
+                showToast(`Exit request ${req.id} rejected.`, 'info');
+            });
+        }
+
+        function renderExitWorkflow() {
+            if (!currentUser) return;
+            const role = currentUser.role;
+            const isOfficer = (role === 'accountant' || role === 'vice_chairman' || role === 'chairman' || role === 'master');
+            const availablePool = getAvailableBankInterestPool();
+            const availableLoanPool = getAvailableLoanInterestPool();
+            const allReqs = getVisibleExitRequests();
+            const actionable = getActionablePendingExitRequests(allReqs, role);
+            const myReqs = allReqs.filter(r => r.userId === currentUser.userId);
+            const myPending = myReqs.filter(r => String(r.status).startsWith('Pending'));
+
+            setText('exitAvailablePoolPill', `Bank Pool: ${formatINR(availablePool)}`);
+            setText('exitLoanBonusPoolPill', `Loan Bonus Pool: ${formatINR(availableLoanPool)}`);
+            setText('pipelineAvailablePoolPill', `Bank Pool: ${formatINR(availablePool)}`);
+            setText('pipelineLoanBonusPoolPill', `Loan Bonus Pool: ${formatINR(availableLoanPool)}`);
+            setText('memberExitPoolPill', `Bank Pool: ${formatINR(availablePool)}`);
+            setText('memberExitLoanPoolPill', `Loan Bonus Pool: ${formatINR(availableLoanPool)}`);
+
+            // 1. Dashboard "Request Society Exit" Button Card & Modal State
+            const homeExitCard = document.getElementById('homeRequestExitCard');
+            const reqForm = document.getElementById('memberExitRequestForm');
+            const activeStatusBox = document.getElementById('memberActiveExitStatusBox');
+            const showExitAction = (role === 'member' && currentUser.status !== 'exited');
+
+            if (homeExitCard) {
+                homeExitCard.classList.toggle('hidden', !showExitAction);
+                if (showExitAction) {
+                    if (myPending.length > 0) {
+                        setText('homeRequestExitSub', `Active Exit Request (${myPending[0].id}): ${myPending[0].status}`);
+                        setText('homeRequestExitBtnText', 'View Exit Request');
+                    } else {
+                        setText('homeRequestExitSub', 'Calculate your estimated payout and submit an exit request to the Accountant.');
+                        setText('homeRequestExitBtnText', 'Request Society Exit');
+                    }
+                }
+            }
+
+            if (showExitAction) {
+                if (myPending.length > 0) {
+                    const pReq = myPending[0];
+                    reqForm?.classList.add('hidden');
+                    if (activeStatusBox) {
+                        activeStatusBox.classList.remove('hidden');
+                        const safeId = escapeJs(pReq.id);
+                        activeStatusBox.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-amber-950">Active Exit Request: ${escapeHtml(pReq.id)}</span>
+                                    <span class="ml-2 px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[11px] font-bold">${escapeHtml(pReq.status)}</span>
+                                    <p class="text-xs text-amber-900 mt-1">Requested Exit Date: <b class="font-mono-num">${formatDateDDMMYYYY(pReq.requestedExitDate)}</b> • Reason: ${escapeHtml(pReq.reason || '-')}</p>
+                                </div>
+                                ${pReq.status === 'Pending Accountant'
+                                    ? `<button type="button" onclick="withdrawMyExitRequest('${safeId}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Withdraw Request</button>`
+                                    : ''}
+                            </div>
+                        `;
+                    }
+                } else {
+                    activeStatusBox?.classList.add('hidden');
+                    reqForm?.classList.remove('hidden');
+                    previewMemberExitRequest();
+                }
+            }
+
+            // 2. Home Tab Pending Exit Request Notification Banner
+            const homeExitBanner = document.getElementById('homePendingExitBanner');
+            if (homeExitBanner) {
+                if (actionable.length > 0) {
+                    let stageText = 'review / approval';
+                    if (role === 'accountant') stageText = 'Accountant verification of deposits & dues';
+                    else if (role === 'vice_chairman') stageText = 'Vice Chairman review';
+                    else if (role === 'chairman') stageText = 'Chairman review & final approval';
+
+                    homeExitBanner.className = 'bg-rose-50 border border-rose-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm';
+                    homeExitBanner.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-rose-950">
+                            <span class="w-8 h-8 rounded-xl bg-rose-100 border border-rose-200 text-rose-800 flex items-center justify-center shrink-0 font-bold font-mono-num">${actionable.length}</span>
+                            <span><b>${actionable.length} member exit request${actionable.length > 1 ? 's' : ''}</b> awaiting ${stageText}.</span>
+                        </div>
+                        <button type="button" onclick="switchTab('tabSubmissions', true)" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm">
+                            Review Exit Requests
+                        </button>
+                    `;
+                } else if (myPending.length > 0) {
+                    homeExitBanner.className = 'bg-purple-50 border border-purple-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm';
+                    homeExitBanner.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-purple-950">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 border border-purple-200 text-purple-800 flex items-center justify-center shrink-0 font-bold font-mono-num">1</span>
+                            <span>Your society exit request is currently: <b>${escapeHtml(myPending[0].status)}</b>.</span>
+                        </div>
+                        <button type="button" onclick="document.getElementById('exitApprovalPipelineBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition">
+                            View Status
+                        </button>
+                    `;
+                } else {
+                    homeExitBanner.className = 'hidden';
+                    homeExitBanner.innerHTML = '';
+                }
+            }
+
+
+
+            // 4. Exit Approval Pipeline table
+            const pipeBadge = document.getElementById('pendingExitCountBadge');
+            if (pipeBadge) {
+                if (actionable.length > 0) {
+                    pipeBadge.innerText = String(actionable.length);
+                    pipeBadge.classList.remove('hidden');
+                } else {
+                    pipeBadge.classList.add('hidden');
+                }
+            }
+
+            // Update bottom dock Approvals badge for officers with actionable exit requests
+            const dockBadge = document.getElementById('dockSubmissionsBadge');
+            if (dockBadge && isOfficer) {
+                const isAccOrMaster = (role === 'accountant' || role === 'master');
+                const payReqs = getVisibleDepositRequests();
+                const payCount = isAccOrMaster
+                    ? payReqs.filter(r => r.status === 'Pending').length
+                    : payReqs.filter(r => r.userId === currentUser.userId && r.status === 'Pending').length;
+                const totalBadge = payCount + actionable.length;
+                if (totalBadge > 0) {
+                    dockBadge.innerText = totalBadge > 99 ? '99+' : String(totalBadge);
+                    dockBadge.classList.remove('hidden', 'bg-rose-600', 'bg-amber-600');
+                    dockBadge.classList.add((isAccOrMaster && payCount > 0) || actionable.length > 0 ? 'bg-rose-600' : 'bg-amber-600');
+                } else {
+                    dockBadge.classList.add('hidden');
+                }
+            }
+
+            const sourceList = isOfficer ? allReqs : myReqs;
+            const pipeBox = document.getElementById('exitApprovalPipelineBox');
+            const pipeHeader = document.getElementById('exitApprovalPipelineHeader');
+            if (pipeBox) {
+                // Officers (Accountant, VC, Chairman, Master) see Exit Pipeline in Approvals tab; regular Members see it on Home
+                const targetContainer = document.getElementById(isOfficer ? 'tabSubmissions' : 'tabHome');
+                if (targetContainer && pipeBox.parentElement !== targetContainer) {
+                    targetContainer.appendChild(pipeBox);
+                }
+                pipeBox.classList.toggle('hidden', sourceList.length === 0);
+            }
+            if (pipeBox && pipeHeader) {
+                pipeBox.classList.toggle('border-rose-200/90', actionable.length > 0);
+                pipeBox.classList.toggle('border-slate-200/80', actionable.length === 0);
+                pipeHeader.classList.toggle('bg-rose-50/40', actionable.length > 0);
+                pipeHeader.classList.toggle('border-rose-100', actionable.length > 0);
+                pipeHeader.classList.toggle('border-slate-100', actionable.length === 0);
+            }
+
+            const tbody = document.getElementById('exitApprovalTableBody');
+            if (tbody) {
+                const filteredList = (exitFilterMode === 'pending'
+                    ? sourceList.filter(r => String(r.status).startsWith('Pending'))
+                    : sourceList
+                ).slice().sort((a, b) => {
+                    const aP = String(a.status).startsWith('Pending') ? 0 : 1;
+                    const bP = String(b.status).startsWith('Pending') ? 0 : 1;
+                    if (aP !== bP) return aP - bP;
+                    return compareDateStrings(b.requestedExitDate, a.requestedExitDate);
+                });
+
+                if (filteredList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-slate-400 text-xs">${exitFilterMode === 'pending' ? 'No pending exit requests.' : 'No exit requests recorded yet.'}</td></tr>`;
+                } else {
+                    tbody.innerHTML = filteredList.map(r => {
+                        const safeId = escapeJs(r.id);
+                        const settled = r.settlementId ? (db.exitSettlements || []).find(s => s.id === r.settlementId) : null;
+                        let dep, dues, q, pct, intAmt, bonusAmt, bonusOk, netAmt;
+                        if (settled) {
+                            dep = settled.principalRefunded;
+                            dues = settled.loanDuesDeducted;
+                            q = settled.completedQuarters;
+                            pct = settled.participationPercent;
+                            intAmt = settled.interestPaid;
+                            bonusAmt = Math.round(Number(settled.loanInterestBonus) || 0);
+                            bonusOk = Boolean(settled.bonusEligible ?? (q >= 4));
+                            netAmt = settled.netPayout;
+                        } else {
+                            const calc = calculateOption1ExitSettlement(
+                                r.userId,
+                                r.requestedExitDate || getTodayISO(),
+                                r.joinDate || '',
+                                r.verifiedLoanDues ?? getMemberPendingLoanDues(r.userId),
+                                r.verifiedDeposit
+                            );
+                            dep = calc.memberDeposit;
+                            dues = calc.loanDues;
+                            q = calc.memberQuarters;
+                            pct = calc.participationPercent;
+                            intAmt = calc.exitInterest;
+                            bonusAmt = calc.loanInterestBonus;
+                            bonusOk = calc.bonusEligible;
+                            netAmt = calc.netPayout;
+                        }
+
+                        let badgeCls = 'bg-amber-100 text-amber-800 border-amber-200';
+                        if (r.status === 'Approved & Exited') badgeCls = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                        if (String(r.status).includes('Rejected')) badgeCls = 'bg-rose-100 text-rose-800 border-rose-200';
+
+                        const auditLines = [];
+                        if (r.reason) auditLines.push(`Reason: ${escapeHtml(r.reason)}`);
+                        if (r.accountantVerifiedBy) auditLines.push(`Acc: ${escapeHtml(r.accountantNote || 'Verified')} (${escapeHtml(r.accountantVerifiedBy)})`);
+                        if (r.vcReviewedBy) auditLines.push(`VC: ${escapeHtml(r.vcNote || 'Reviewed')} (${escapeHtml(r.vcReviewedBy)})`);
+                        if (r.chairmanApprovedBy) auditLines.push(`Chair: ${escapeHtml(r.chairmanNote || 'Approved')} (${escapeHtml(r.chairmanApprovedBy)})`);
+
+                        let actions = '';
+                        if (r.status === 'Pending Accountant' && (role === 'accountant' || role === 'master')) {
+                            actions += `<button type="button" onclick="openExitActionModal('${safeId}', 'accountant_verify')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold mr-1 mb-1">Verify &amp; Forward</button>`;
+                            actions += `<button type="button" onclick="rejectExitRequest('${safeId}', 'Rejected by Accountant')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] font-bold mb-1">Reject</button>`;
+                        } else if (r.status === 'Pending Vice Chairman') {
+                            if (role === 'vice_chairman' || role === 'master') {
+                                actions += `<button type="button" onclick="openExitActionModal('${safeId}', 'vc_review')" class="bg-purple-700 hover:bg-purple-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold mr-1 mb-1">Review &amp; Forward</button>`;
+                            }
+                            if (role === 'chairman' || role === 'master') {
+                                actions += `<button type="button" onclick="openExitActionModal('${safeId}', 'chairman_approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold mr-1 mb-1">Approve &amp; Settle</button>`;
+                            }
+                            if (role === 'vice_chairman' || role === 'chairman' || role === 'master') {
+                                const rejStatus = role === 'vice_chairman' ? 'Rejected by VC' : 'Rejected by Chairman';
+                                actions += `<button type="button" onclick="rejectExitRequest('${safeId}', '${rejStatus}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] font-bold mb-1">Reject</button>`;
+                            }
+                        } else if (r.status === 'Pending Chairman' && (role === 'chairman' || role === 'master')) {
+                            actions += `<button type="button" onclick="openExitActionModal('${safeId}', 'chairman_approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold mr-1 mb-1">Approve &amp; Settle</button>`;
+                            actions += `<button type="button" onclick="rejectExitRequest('${safeId}', 'Rejected by Chairman')" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded-lg text-[11px] font-bold mb-1">Reject</button>`;
+                        } else if (r.status === 'Pending Accountant' && r.userId === currentUser.userId) {
+                            actions = `<button type="button" onclick="withdrawMyExitRequest('${safeId}')" class="text-rose-600 hover:underline text-xs font-bold">Withdraw</button>`;
+                        }
+
+                        return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="px-3.5 py-3 font-mono-num whitespace-nowrap">
+                                    <div class="font-bold text-slate-800">${formatDateDDMMYYYY(r.requestedExitDate)}</div>
+                                    <div class="text-[10px] text-slate-400">${escapeHtml(r.id)}</div>
+                                </td>
+                                <td class="px-3.5 py-3">
+                                    <div class="font-semibold text-slate-800">${escapeHtml(r.userName)}</div>
+                                    <div class="text-[11px] font-mono-num text-slate-500">${escapeHtml(r.userId)} • Joined ${formatDateDDMMYYYY(r.joinDate)}</div>
+                                </td>
+                                <td class="px-3.5 py-3 text-right font-mono-num font-semibold text-emerald-700">${formatINR(dep)}</td>
+                                <td class="px-3.5 py-3 text-right font-mono-num text-rose-600">${formatINR(dues)}</td>
+                                <td class="px-3.5 py-3 text-center font-mono-num text-xs">
+                                    <span class="font-bold text-slate-800">${q} Q</span>
+                                    <div class="text-[10px] text-purple-800 font-semibold">${pct}%</div>
+                                </td>
+                                <td class="px-3.5 py-3 text-right font-mono-num font-semibold text-amber-700">${formatINR(intAmt)}</td>
+                                <td class="px-3.5 py-3 text-right font-mono-num">
+                                    <div class="font-semibold ${bonusOk ? 'text-indigo-700' : 'text-slate-400'}">${formatINR(bonusAmt)}</div>
+                                    <div class="text-[10px] ${bonusOk ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">${bonusOk ? '1 Yr+' : '< 1 Yr'}</div>
+                                </td>
+                                <td class="px-3.5 py-3 text-right font-mono-num font-extrabold text-slate-900">${formatINR(netAmt)}</td>
+                                <td class="px-3.5 py-3">
+                                    <span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-bold ${badgeCls}">${escapeHtml(r.status)}</span>
+                                    ${auditLines.length ? `<div class="text-[10px] text-slate-500 mt-1 space-y-0.5">${auditLines.map(l => `<div>${l}</div>`).join('')}</div>` : ''}
+                                </td>
+                                <td class="px-3.5 py-3 text-center">${actions || '<span class="text-xs text-slate-400">-</span>'}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 5. Render Exit Settlements History Table (in Master tab)
+            const exitBody = document.getElementById('exitSettlementsTableBody');
+            if (exitBody) {
+                const exits = (db.exitSettlements || []).slice().sort((a, b) => compareDateStrings(b.exitDate, a.exitDate));
+                if (exits.length === 0) {
+                    exitBody.innerHTML = '<tr><td colspan="10" class="px-4 py-5 text-center text-slate-400 text-xs">No member exits settled yet.</td></tr>';
+                } else {
+                    exitBody.innerHTML = exits.map(ex => {
+                        const safeExId = escapeJs(ex.id);
+                        return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="px-3.5 py-2.5 font-mono-num whitespace-nowrap">${formatDateDDMMYYYY(ex.exitDate)}</td>
+                                <td class="px-3.5 py-2.5">
+                                    <div class="font-semibold text-slate-800">${escapeHtml(ex.userName)}</div>
+                                    <div class="text-[11px] font-mono-num text-slate-500">${escapeHtml(ex.userId)} • Joined ${formatDateDDMMYYYY(ex.joinDate)}</div>
+                                </td>
+                                <td class="px-3.5 py-2.5 text-center font-mono-num font-bold text-slate-700">${ex.completedQuarters} Q</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num text-purple-800 font-semibold">${ex.participationPercent}%</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num font-semibold text-emerald-700">${formatINR(ex.principalRefunded)}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num font-semibold text-amber-700">${formatINR(ex.interestPaid)}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num font-semibold text-indigo-700">${formatINR(ex.loanInterestBonus || 0)}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num text-rose-600">${formatINR(ex.loanDuesDeducted)}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono-num font-extrabold text-slate-900">${formatINR(ex.netPayout)}</td>
+                                <td class="px-3.5 py-2.5 text-center">
+                                    <button type="button" onclick="undoExitSettlement('${safeExId}')" class="text-rose-600 hover:underline text-xs font-bold">Undo</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
             }
         }
 
@@ -4268,7 +5657,7 @@
                 return `
                     <tr class="hover:bg-slate-50/80">
                         <td class="px-4 py-3 font-mono-num text-xs font-bold">${escapeHtml(u.userId)}</td>
-                        <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(u.name)}</td>
+                        <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(u.name)}${u.status === 'exited' ? ' <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold uppercase">Exited</span>' : ''}</td>
                         <td class="px-4 py-3 text-xs">${escapeHtml(u.sex || '-')}</td>
                         <td class="px-4 py-3 text-xs">${escapeHtml(u.office || '-')}</td>
                         <td class="px-4 py-3">
@@ -4289,9 +5678,12 @@
                                 <button type="button" onclick="openResetPassModal('${safeUid}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded-md text-xs font-bold transition">Reset</button>
                             ` : '<span class="text-xs text-slate-400">Master Only</span>'}
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="px-4 py-3 whitespace-nowrap">
                             ${!isTargetMaster
-                                ? `<button type="button" onclick="deleteUser('${safeUid}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>`
+                                ? `<div class="flex items-center gap-2">
+                                    ${((isMaster || currentUser.role === 'chairman') && u.status !== 'exited') ? `<button type="button" onclick="openExitMemberModal('${safeUid}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md text-xs font-bold transition">Exit</button>` : ''}
+                                    <button type="button" onclick="deleteUser('${safeUid}')" class="text-rose-600 hover:underline text-xs font-bold">Delete</button>
+                                   </div>`
                                 : '<span class="text-xs text-slate-400">Protected</span>'}
                         </td>
                     </tr>
@@ -4333,11 +5725,13 @@
             });
 
             const totalBankInterest = (db.bankInterests || []).reduce((sum, b) => sum + Math.round(Number(b.amount) || 0), 0);
+            const totalExitNetPaid = (db.exitSettlements || []).reduce((sum, ex) => sum + Math.round(Number(ex.netPayout) || 0), 0);
+            const availableBankPool = getAvailableBankInterestPool();
             const totalLoansDisbursed = visibleLoans
                 .filter(l => String(l.status).includes('Approved'))
                 .reduce((sum, l) => sum + Math.round(Number(l.principal) || 0), 0);
 
-            const netAvailableCorpus = (totalMonthlyDeposit + totalLoanPrincipalRepaid + totalInterestCollected + totalBankInterest) - totalLoansDisbursed;
+            const netAvailableCorpus = (totalMonthlyDeposit + totalLoanPrincipalRepaid + totalInterestCollected + totalBankInterest) - totalLoansDisbursed - totalExitNetPaid;
 
             setText('statTotalMonthlyDeposit', formatINR(totalMonthlyDeposit));
             setText('statTotalInterest', formatINR(totalInterestCollected));
@@ -4411,7 +5805,7 @@
                     return `
                         <tr class="hover:bg-purple-50/30">
                             <td class="px-4 py-3 font-mono-num text-xs font-bold">${escapeHtml(u.userId)}</td>
-                            <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(u.name)}</td>
+                            <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(u.name)}${u.status === 'exited' ? ' <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold uppercase">Exited</span>' : ''}</td>
                             <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(u.office || '-')}</td>
                             <td class="px-4 py-3 text-[11px] uppercase font-bold text-purple-800">${getRoleLabel(u.role)}</td>
                             <td class="px-4 py-3 font-mono-num text-slate-600">${formatINR(u.monthlyContribution || 1000)}/mo</td>
@@ -4422,10 +5816,11 @@
                 setText('allMembersDepositGrandTotal', formatINR(grandTotal));
             }
 
-            // Ledger, deposit requests & loan notifications
+            // Ledger, deposit requests, loan notifications & exit workflow
             renderLedgerTable();
             renderDepositRequests();
             renderLoanNotifications();
+            renderExitWorkflow();
 
             // Active loans recovery summary
             const activeLoansBody = document.getElementById('activeLoansSummaryBody');
@@ -4554,3 +5949,4 @@
     </script>
 </body>
 </html>
+Displaying index-v8.html.
