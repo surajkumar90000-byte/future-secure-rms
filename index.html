@@ -1093,6 +1093,11 @@
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <span id="exitFeatureStatusBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Feature: Deployed</span>
+                                <button type="button" id="toggleExitFeatureBtn" onclick="toggleSocietyExitFeature()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+                                    <i data-lucide="power" class="w-3.5 h-3.5"></i>
+                                    <span id="toggleExitFeatureBtnText">Pull Back Feature</span>
+                                </button>
                                 <span id="exitAvailablePoolPill" class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold font-mono-num">Bank Pool: ₹0</span>
                                 <span id="exitLoanBonusPoolPill" class="px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold font-mono-num">Loan Bonus Pool: ₹0</span>
                                 <button type="button" onclick="openExitMemberModal()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition">
@@ -1927,7 +1932,8 @@
         const defaultDB = {
             settings: {
                 interestRate: 3,
-                interestFormula: "P * R / 100"
+                interestFormula: "P * R / 100",
+                societyExitEnabled: true
             },
             users: [
                 { userId: 'master', name: 'Master Administrator', sex: 'Male', office: 'Patna RMS HQ', phone: '', email: '', password: 'master123', role: 'master', monthlyContribution: 1000 },
@@ -2295,7 +2301,10 @@
                 ...base,
                 settings: {
                     ...base.settings,
-                    ...(source.settings && typeof source.settings === 'object' ? source.settings : {})
+                    ...(source.settings && typeof source.settings === 'object' ? source.settings : {}),
+                    societyExitEnabled: (source.settings && source.settings.societyExitEnabled !== undefined)
+                        ? Boolean(source.settings.societyExitEnabled)
+                        : true
                 },
                 users: rawUsers.length > 0 ? rawUsers.map(u => ({
                     phone: '',
@@ -4876,6 +4885,27 @@
         }
 
         // ==================== EXIT APPROVAL & SETTLEMENT WORKFLOW ====================
+        function isSocietyExitEnabled() {
+            return db.settings?.societyExitEnabled !== false;
+        }
+
+        function toggleSocietyExitFeature() {
+            if (!currentUser || currentUser.role !== 'master') {
+                showToast('Only Master Admin can deploy or pull back the Society Exit feature.', 'error');
+                return;
+            }
+            const nextState = !isSocietyExitEnabled();
+            if (!db.settings) db.settings = {};
+            db.settings.societyExitEnabled = nextState;
+            saveDB(nextState ? 'Society Exit Deployed' : 'Society Exit Pulled Back');
+            showToast(
+                nextState
+                    ? 'Society Exit feature deployed! Members and approvers can now access it.'
+                    : 'Society Exit feature pulled back! Hidden from all dashboards.',
+                nextState ? 'success' : 'info'
+            );
+        }
+
         function getVisibleExitRequests() {
             const list = Array.isArray(db.exitRequests) ? db.exitRequests : [];
             if (currentUser && currentUser.role === 'master') return list;
@@ -4912,6 +4942,10 @@
 
         function openRequestExitModal() {
             if (!currentUser) return;
+            if (!isSocietyExitEnabled()) {
+                showToast('Society Exit feature is currently pulled back by Master Admin.', 'error');
+                return;
+            }
             if (currentUser.role !== 'member') {
                 showToast('You cannot initiate a Society Exit request while serving as an Approving Authority. Convert back to a regular Member first.', 'error');
                 return;
@@ -4954,6 +4988,10 @@
         function handleSubmitExitRequest(e) {
             e.preventDefault();
             if (!currentUser) return;
+            if (!isSocietyExitEnabled()) {
+                showToast('Society Exit feature is currently pulled back by Master Admin.', 'error');
+                return;
+            }
             if (currentUser.role !== 'member') {
                 showToast('You cannot initiate a Society Exit request while serving as an Approving Authority. Convert back to a regular Member first.', 'error');
                 return;
@@ -5245,6 +5283,23 @@
 
         function renderExitWorkflow() {
             if (!currentUser) return;
+            const exitEnabled = isSocietyExitEnabled();
+            const statusBadge = document.getElementById('exitFeatureStatusBadge');
+            const toggleBtn = document.getElementById('toggleExitFeatureBtn');
+            const toggleBtnText = document.getElementById('toggleExitFeatureBtnText');
+            if (statusBadge) {
+                statusBadge.innerText = exitEnabled ? 'Feature: Deployed' : 'Feature: Pulled Back';
+                statusBadge.className = exitEnabled
+                    ? 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold'
+                    : 'px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold';
+            }
+            if (toggleBtn && toggleBtnText) {
+                toggleBtnText.innerText = exitEnabled ? 'Pull Back Feature' : 'Deploy Feature';
+                toggleBtn.className = exitEnabled
+                    ? 'inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition'
+                    : 'inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition';
+            }
+
             const role = currentUser.role;
             const isOfficer = (role === 'accountant' || role === 'vice_chairman' || role === 'chairman' || role === 'master');
             const availablePool = getAvailableBankInterestPool();
@@ -5265,7 +5320,7 @@
             const homeExitCard = document.getElementById('homeRequestExitCard');
             const reqForm = document.getElementById('memberExitRequestForm');
             const activeStatusBox = document.getElementById('memberActiveExitStatusBox');
-            const showExitAction = (role === 'member' && currentUser.status !== 'exited');
+            const showExitAction = (exitEnabled && role === 'member' && currentUser.status !== 'exited');
 
             if (homeExitCard) {
                 homeExitCard.classList.toggle('hidden', !showExitAction);
@@ -5310,7 +5365,10 @@
             // 2. Home Tab Pending Exit Request Notification Banner
             const homeExitBanner = document.getElementById('homePendingExitBanner');
             if (homeExitBanner) {
-                if (actionable.length > 0) {
+                if (!exitEnabled) {
+                    homeExitBanner.className = 'hidden';
+                    homeExitBanner.innerHTML = '';
+                } else if (actionable.length > 0) {
                     let stageText = 'review / approval';
                     if (role === 'accountant') stageText = 'Accountant verification of deposits & dues';
                     else if (role === 'vice_chairman') stageText = 'Vice Chairman review';
@@ -5364,11 +5422,12 @@
                 const payCount = isAccOrMaster
                     ? payReqs.filter(r => r.status === 'Pending').length
                     : payReqs.filter(r => r.userId === currentUser.userId && r.status === 'Pending').length;
-                const totalBadge = payCount + actionable.length;
+                const exitBadgeCount = exitEnabled ? actionable.length : 0;
+                const totalBadge = payCount + exitBadgeCount;
                 if (totalBadge > 0) {
                     dockBadge.innerText = totalBadge > 99 ? '99+' : String(totalBadge);
                     dockBadge.classList.remove('hidden', 'bg-rose-600', 'bg-amber-600');
-                    dockBadge.classList.add((isAccOrMaster && payCount > 0) || actionable.length > 0 ? 'bg-rose-600' : 'bg-amber-600');
+                    dockBadge.classList.add((isAccOrMaster && payCount > 0) || exitBadgeCount > 0 ? 'bg-rose-600' : 'bg-amber-600');
                 } else {
                     dockBadge.classList.add('hidden');
                 }
@@ -5383,7 +5442,7 @@
                 if (targetContainer && pipeBox.parentElement !== targetContainer) {
                     targetContainer.appendChild(pipeBox);
                 }
-                pipeBox.classList.toggle('hidden', sourceList.length === 0);
+                pipeBox.classList.toggle('hidden', !exitEnabled || sourceList.length === 0);
             }
             if (pipeBox && pipeHeader) {
                 pipeBox.classList.toggle('border-rose-200/90', actionable.length > 0);
